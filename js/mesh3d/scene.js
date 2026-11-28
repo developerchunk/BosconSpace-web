@@ -5,13 +5,15 @@
 //   p 0.48 to 0.62  close on the AI node while it processes
 //   p 0.62 to 0.82  the result hops back across the mesh and lands at Solapur
 //   p 0.82 to 1.00  pull back to the whole Earth
-// Earth: NASA Blue Marble NG and VIIRS City Lights via NASA GIBS. Orbits: circular, Kepler.
+// Earth: NASA Blue Marble NG and VIIRS City Lights, baked from NASA GIBS into /assets/earth/
+// by tools/build_earth_textures.py. Orbits: circular, Kepler.
+// Loading never blocks scrolling: setup runs in idle slices, images decode off the main thread,
+// each texture uploads once, shaders compile asynchronously, and the canvas fades in when all is ready.
 import * as THREE from 'three';
-import { LAYERS, paintGlobal } from './tiles.js?v=1';
 import {
   makeMaterials, sunUniform, buildRelay, buildAINode, buildResearchCentre,
   buildThirdPartyEO, buildThirdPartyFlat, buildGroundStation,
-} from './models.js?v=1';
+} from './models.js?v=2';
 
 const RE_KM = 6371.0;
 const MU = 398600.4418;
@@ -37,9 +39,82 @@ const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 const ramp = (a, b, x) => Math.min(1, Math.max(0, (x - a) / (b - a)));
 const latlon = (lat, lon, out = new THREE.Vector3()) =>
   out.set(Math.cos(lat * DEG) * Math.cos(lon * DEG), Math.sin(lat * DEG), -Math.cos(lat * DEG) * Math.sin(lon * DEG));
+// hand the main thread back to the browser between setup steps
+const slices = []; // [label, ms of main-thread work before this yield], kept for checking that no slice is long
+let sliceStart = 0;
+const idle = (label = '') => {
+  if (sliceStart) slices.push([label, Math.round(performance.now() - sliceStart)]);
+  return new Promise((r) => {
+    const go = () => { sliceStart = performance.now(); r(); };
+    if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 150 }); else setTimeout(go, 16);
+  });
+};
+
+// Upload a large image without a long main-thread task: allocate the GPU texture once, copy it in
+// 256-row strips (one per idle slice), then build mipmaps. three.js binds the result as an external
+// texture (version 0, so it never re-uploads). WebGL1 falls back to a normal one-shot upload.
+async function uploadInStrips(renderer, bitmap, srgb) {
+  const gl = renderer.getContext();
+  const tex = new THREE.Texture();
+  if (typeof WebGL2RenderingContext === 'undefined' || !(gl instanceof WebGL2RenderingContext)) {
+    tex.image = bitmap; tex.flipY = false; tex.wrapS = THREE.RepeatWrapping;
+    if (srgb) tex.colorSpace = THREE.SRGBColorSpace;
+    tex.needsUpdate = true;
+    return tex;
+  }
+  const w = bitmap.width, h = bitmap.height, levels = Math.floor(Math.log2(Math.max(w, h))) + 1;
+  const glTex = gl.createTexture();
+  const store = () => {
+    renderer.state.bindTexture(gl.TEXTURE_2D, glTex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+  };
+  store();
+  gl.texStorage2D(gl.TEXTURE_2D, levels, srgb ? gl.SRGB8_ALPHA8 : gl.RGBA8, w, h);
+  for (let y = 0; y < h; y += 256) {
+    const strip = await createImageBitmap(bitmap, 0, y, w, Math.min(256, h - y));
+    await idle('strip ' + w);
+    store();
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, gl.RGBA, gl.UNSIGNED_BYTE, strip);
+    strip.close();
+  }
+  await idle('strip ' + w);
+  store();
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const an = gl.getExtension('EXT_texture_filter_anisotropic');
+  if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, renderer.capabilities.getMaxAnisotropy()));
+  bitmap.close();
+  const props = renderer.properties.get(tex);
+  props.__webglTexture = glTex;
+  props.__webglInit = true;
+  return tex;
+}
+
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
-export function createOrbitStory(canvas, { onReady } = {}) {
+export function createOrbitStory(canvas, { onReady, onError } = {}) {
+  let inner = null, pendingP = 0, pendingVis = false;
+  build(canvas).then((st) => {
+    inner = st;
+    st.setProgress(pendingP);
+    st.setVisible(pendingVis);
+    onReady && onReady(true);
+  }).catch((e) => { console.error(e); onError && onError(e); });
+  return {
+    setProgress(v) { pendingP = v; if (inner) inner.setProgress(v); },
+    setVisible(v) { pendingVis = v; if (inner) inner.setVisible(v); },
+    get ready() { return !!inner; },
+    get debug() { return inner && inner.debug; },
+  };
+}
+
+async function build(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   const maxPR = Math.min(window.devicePixelRatio || 1, 1.75);
   let pixelRatio = maxPR;
@@ -71,6 +146,7 @@ export function createOrbitStory(canvas, { onReady } = {}) {
   const sunLight = new THREE.DirectionalLight(0xfff6ec, 3.3);
   sunLight.position.copy(sunDir).multiplyScalar(10);
   scene.add(sunLight, sunLight.target, new THREE.AmbientLight(0x2b3340, 0.25));
+  await idle('renderer+env');
 
   // ---------------------------------------------------------------- stars, neutral and sparse
   const starMat = new THREE.ShaderMaterial({
@@ -103,13 +179,16 @@ export function createOrbitStory(canvas, { onReady } = {}) {
   const earth = new THREE.Group();
   scene.add(earth);
   const aniso = renderer.capabilities.getMaxAnisotropy();
-  const W = Math.min(5120, renderer.capabilities.maxTextureSize);
-  const mkCanvas = (w, fill) => { const c = document.createElement('canvas'); c.width = w; c.height = w / 2; const g = c.getContext('2d'); g.fillStyle = fill; g.fillRect(0, 0, w, w / 2); return c; };
-  const dayCanvas = mkCanvas(W, '#0b1a33'), nightCanvas = mkCanvas(Math.min(4096, W), '#000');
-  const ctex = (c) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; t.wrapS = THREE.RepeatWrapping; return t; };
-  const dayTex = ctex(dayCanvas), nightTex = ctex(nightCanvas);
-  const cloudTex = new THREE.TextureLoader().load('https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/earth_clouds_1024.png');
-  cloudTex.wrapS = THREE.RepeatWrapping; cloudTex.anisotropy = aniso;
+  // phones and small screens get the 2048 maps (about 0.6 MB); large screens the 4096 maps (about 1.5 MB)
+  const R = Math.max(screen.width, screen.height) * (window.devicePixelRatio || 1) > 2200 && renderer.capabilities.maxTextureSize >= 4096 ? 4096 : 2048;
+  const loadBitmap = async (url) => {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(url + ' ' + res.status);
+    return createImageBitmap(await res.blob()); // decoded off the main thread
+  };
+  const texP = Promise.all([loadBitmap(`/assets/earth/day-${R}.jpg`), loadBitmap(`/assets/earth/night-${R}.jpg`), loadBitmap('/assets/earth/clouds-1024.png')]);
+  const blank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1); blank.needsUpdate = true;
+  const dayTex = blank, nightTex = blank, cloudTex = blank;
 
   const earthU = { uDay: { value: dayTex }, uNight: { value: nightTex }, uClouds: { value: cloudTex }, uSun: sunUniform, uCloudShift: { value: 0 } };
   earth.add(new THREE.Mesh(new THREE.SphereGeometry(1, 192, 96), new THREE.ShaderMaterial({
@@ -120,18 +199,19 @@ export function createOrbitStory(canvas, { onReady } = {}) {
       uniform sampler2D uDay, uNight, uClouds; uniform vec3 uSun; uniform float uCloudShift;
       varying vec2 vUv; varying vec3 vN; varying vec3 vP;
       void main(){
-        vec3 day = texture2D(uDay, vUv).rgb;
+        vec2 tuv = vec2(vUv.x, 1.0 - vUv.y);
+        vec3 day = texture2D(uDay, tuv).rgb;
         vec3 N = normalize(vN), L = normalize(uSun), V = normalize(cameraPosition - vP);
         float ndl = dot(N, L);
         float dayF = smoothstep(-0.10, 0.20, ndl);
         float water = smoothstep(1.5, 2.6, day.b/(max(day.r, day.g) + 0.004)) * (1.0 - smoothstep(0.12, 0.3, dot(day, vec3(0.3,0.59,0.11))));
-        float cloud = texture2D(uClouds, vec2(fract(vUv.x - uCloudShift), vUv.y)).a;
+        float cloud = texture2D(uClouds, vec2(fract(vUv.x - uCloudShift), tuv.y)).a;
         vec3 col = day * (0.015 + 1.35*pow(max(ndl, 0.0), 0.8));
         col *= 1.0 - 0.42*smoothstep(0.1, 0.8, cloud);
         vec3 H = normalize(L + V); float nh = max(dot(N, H), 0.0);
         col += vec3(1.0, 0.92, 0.8) * water * (pow(nh, 120.0)*1.4 + pow(nh, 14.0)*0.07) * smoothstep(0.0, 0.12, ndl);
         float nightF = 1.0 - smoothstep(-0.16, 0.04, ndl);
-        col += texture2D(uNight, vUv).rgb * vec3(1.0, 0.8, 0.58) * 2.2 * nightF * (1.0 - 0.7*cloud);
+        col += texture2D(uNight, tuv).rgb * vec3(1.0, 0.8, 0.58) * 2.2 * nightF * (1.0 - 0.7*cloud);
         float term = smoothstep(-0.12, 0.04, ndl) * (1.0 - smoothstep(0.04, 0.32, ndl));
         col *= mix(vec3(1.0), vec3(1.18, 0.88, 0.72), term*0.6);
         float fres = pow(1.0 - max(dot(N, V), 0.0), 2.6);
@@ -142,7 +222,7 @@ export function createOrbitStory(canvas, { onReady } = {}) {
       }`,
   })));
   const clouds = new THREE.Mesh(new THREE.SphereGeometry(1.0045, 160, 80), new THREE.ShaderMaterial({
-    uniforms: { uClouds: { value: cloudTex }, uSun: sunUniform }, transparent: true, depthWrite: false,
+    uniforms: { uClouds: earthU.uClouds, uSun: sunUniform }, transparent: true, depthWrite: false,
     vertexShader: `varying vec2 vUv; varying vec3 vN; varying vec3 vO;
       void main(){ vUv = uv; vO = position; vN = normalize(mat3(modelMatrix)*normal); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
     fragmentShader: `precision highp float; uniform sampler2D uClouds; uniform vec3 uSun; varying vec2 vUv; varying vec3 vN; varying vec3 vO;
@@ -152,7 +232,7 @@ export function createOrbitStory(canvas, { onReady } = {}) {
                    mix(mix(hash(i+vec3(0,0,1)), hash(i+vec3(1,0,1)), f.x), mix(hash(i+vec3(0,1,1)), hash(i+vec3(1,1,1)), f.x), f.y), f.z); }
       float fbm(vec3 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++){ s += a*noise(p); p *= 2.07; a *= 0.5; } return s; }
       void main(){
-        float base = texture2D(uClouds, vUv).a;
+        float base = texture2D(uClouds, vec2(vUv.x, 1.0 - vUv.y)).a;
         float n = fbm(vO*26.0);
         float a = smoothstep(0.14, 0.8, base + (n - 0.5)*0.5*smoothstep(0.02, 0.45, base));
         float ndl = dot(normalize(vN), normalize(uSun));
@@ -183,19 +263,7 @@ export function createOrbitStory(canvas, { onReady } = {}) {
   atmo.renderOrder = 2;
   scene.add(atmo);
 
-  let ready = false;
-  (async () => {
-    const n = await paintGlobal(LAYERS.day, 2, dayCanvas);
-    dayTex.needsUpdate = true;
-    ready = true;
-    onReady && onReady(n > 0);
-    await paintGlobal(LAYERS.night, 2, nightCanvas);
-    nightTex.needsUpdate = true;
-    await paintGlobal(LAYERS.day, 3, dayCanvas);
-    dayTex.needsUpdate = true;
-    await paintGlobal(LAYERS.night, 3, nightCanvas);
-    nightTex.needsUpdate = true;
-  })();
+  await idle('stars+earth');
 
   // ---------------------------------------------------------------- orbits and fleet
   const ssoInc = (h) => Math.acos(-Math.pow((RE_KM + h) / 12352, 3.5)) / DEG;
@@ -223,8 +291,12 @@ export function createOrbitStory(canvas, { onReady } = {}) {
   }
   const boscon = sats.filter((s) => s.boscon);
 
+  await idle('orbits');
   const mats = makeMaterials(renderer);
-  const MODELS = { relay: buildRelay(), ai: buildAINode(), rc: buildResearchCentre(), tpEO: buildThirdPartyEO(), tpFlat: buildThirdPartyFlat() };
+  const MODELS = {};
+  let prevLabel = 'materials';
+  for (const [k, fn] of [['relay', buildRelay], ['ai', buildAINode], ['rc', buildResearchCentre], ['tpEO', buildThirdPartyEO], ['tpFlat', buildThirdPartyFlat]]) { await idle(prevLabel); MODELS[k] = fn(); prevLabel = 'model ' + k; }
+  await idle(prevLabel);
   const fleets = [];
   for (const [key, model] of Object.entries(MODELS)) {
     const list = sats.filter((s) => s.model === key);
@@ -587,13 +659,26 @@ export function createOrbitStory(canvas, { onReady } = {}) {
     slowAcc = 0; slowN = 0;
   }
 
+  // finish loading without blocking: textures one upload per idle slice, shaders compiled in parallel
+  const [dB, nB, cB] = await texP;
+  await idle('scene build');
+  earthU.uDay.value = await uploadInStrips(renderer, dB, true);
+  earthU.uNight.value = await uploadInStrips(renderer, nB, true);
+  earthU.uClouds.value = await uploadInStrips(renderer, cB, false);
+  await idle('mipmaps');
+  resize();
+  updateFleet();
+  if (renderer.compileAsync) await renderer.compileAsync(scene, camera);
+  await idle('compile');
+  frame(0, 0);
+  await idle('first frame'); // first frame while the canvas is still transparent: uploads geometry once
+
   return {
     setProgress(v) { pTarget = Math.min(1, Math.max(0, v)); },
     setVisible(v) {
       visible = v;
       if (v && !raf) { lastTime = 0; raf = requestAnimationFrame(frame); }
     },
-    get ready() { return ready; },
-    debug: { step(n = 1, dt = 1 / 60) { for (let i = 0; i < n; i++) frame(0, dt); }, sats, links, camera, nodePos, home, get story() { return story; }, get p() { return p; }, renderer },
+    debug: { slices, step(n = 1, dt = 1 / 60) { for (let i = 0; i < n; i++) frame(0, dt); }, sats, links, camera, nodePos, home, get story() { return story; }, get p() { return p; }, renderer },
   };
 }

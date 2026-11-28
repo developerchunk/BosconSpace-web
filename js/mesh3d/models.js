@@ -116,11 +116,11 @@ function heightToNormal(src, strength) {
     for (let x = 0; x < w; x++) {
       const dx = (H(x + 1, y) - H(x - 1, y)) * strength;
       const dy = (H(x, y + 1) - H(x, y - 1)) * strength;
-      const n = V(-dx, dy, 1).normalize();
+      const inv = 1 / Math.sqrt(dx * dx + dy * dy + 1);
       const i = (y * w + x) * 4;
-      out.data[i] = (n.x * 0.5 + 0.5) * 255;
-      out.data[i + 1] = (n.y * 0.5 + 0.5) * 255;
-      out.data[i + 2] = (n.z * 0.5 + 0.5) * 255;
+      out.data[i] = (-dx * inv * 0.5 + 0.5) * 255;
+      out.data[i + 1] = (dy * inv * 0.5 + 0.5) * 255;
+      out.data[i + 2] = (inv * 0.5 + 0.5) * 255;
       out.data[i + 3] = 255;
     }
   }

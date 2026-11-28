@@ -157,8 +157,8 @@
       const load = () => {
         if (loading) return;
         loading = true;
-        import('/js/mesh3d/scene.js?v=5').then((m) => {
-          scene = m.createOrbitStory(canvas, { onReady: (ok) => { if (ok) canvas.classList.add('is-ready'); else fallback(); } });
+        import('/js/mesh3d/scene.js?v=7').then((m) => {
+          scene = m.createOrbitStory(canvas, { onReady: () => canvas.classList.add('is-ready'), onError: fallback });
           scene.setProgress(progress);
           scene.setVisible(onScreen);
           window.__orbit = scene;
