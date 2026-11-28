@@ -128,7 +128,7 @@ function heightToNormal(src, strength) {
   return c;
 }
 
-function mliTextures() {
+async function mliTextures(pause) {
   const r = rng(11);
   const S = 512;
   const [hc, hg] = canvas(S);
@@ -154,6 +154,7 @@ function mliTextures() {
     hg.fillStyle = gr;
     hg.fillRect(x - rad, y - rad, rad * 2, rad * 2);
   }
+  await pause('mli crinkle');
   const [bc, bg] = canvas(S);
   bg.filter = 'blur(1.2px)';
   bg.drawImage(hc, 0, 0);
@@ -166,7 +167,9 @@ function mliTextures() {
     bg.fillStyle = 'rgba(40,40,40,0.8)';
     bg.beginPath(); bg.arc(S * (0.125 + i * 0.25), S * (0.125 + j * 0.25), 3, 0, PI * 2); bg.fill();
   }
+  await pause('mli blur');
   const normal = heightToNormal(bc, 3.2);
+  await pause('mli normal');
   const h = bg.getImageData(0, 0, S, S).data;
   const tint = (lo, hi) => {
     const [c, g] = canvas(S);
@@ -179,11 +182,11 @@ function mliTextures() {
     g.putImageData(img, 0, 0);
     return c;
   };
-  return {
-    gold: tint([150, 96, 22], [255, 208, 110]),
-    silver: tint([120, 124, 132], [236, 239, 243]),
-    normal,
-  };
+  const gold = tint([150, 96, 22], [255, 208, 110]);
+  await pause('mli gold');
+  const silver = tint([120, 124, 132], [236, 239, 243]);
+  await pause('mli silver');
+  return { gold, silver, normal };
 }
 
 function cellTexture() {
@@ -288,7 +291,8 @@ function decalTexture(onReady, src) {
 }
 
 // ---------------------------------------------------------------- materials
-export function makeMaterials(renderer, { decalSrc = '/assets/mark-on-light.svg' } = {}) {
+// Async so the page can hand the main thread back between textures: pass pause = () => Promise.
+export async function makeMaterials(renderer, { decalSrc = '/assets/mark-on-light.svg', pause = async () => {} } = {}) {
   const aniso = renderer.capabilities.getMaxAnisotropy();
   const tex = (cv, srgb = true, rep = true) => {
     const t = new THREE.CanvasTexture(cv);
@@ -297,23 +301,30 @@ export function makeMaterials(renderer, { decalSrc = '/assets/mark-on-light.svg'
     if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping;
     return t;
   };
-  const mli = mliTextures();
+  const mli = await mliTextures(pause);
   const mliN = tex(mli.normal, false);
   let decalTex;
   decalTex = tex(decalTexture(() => { decalTex.needsUpdate = true; }, decalSrc), true, false);
+  await pause('decal');
+  const cellsMap = tex(cellTexture());
+  await pause('cells');
+  const carbonMap = tex(carbonTexture()), osrMap = tex(osrTexture());
+  await pause('carbon osr');
+  const radMap = tex(radiatorTexture()), phasedMap = tex(phasedTexture());
+  await pause('radiator phased');
   const S = (o) => new THREE.MeshStandardMaterial(o);
   const P = (o) => new THREE.MeshPhysicalMaterial(o);
   const mats = {
     mliGold: S({ map: tex(mli.gold), normalMap: mliN, normalScale: new THREE.Vector2(0.9, 0.9), metalness: 0.8, roughness: 0.34 }),
     mliSilver: S({ map: tex(mli.silver), normalMap: mliN, normalScale: new THREE.Vector2(0.9, 0.9), metalness: 0.8, roughness: 0.32 }),
-    cells: P({ map: tex(cellTexture()), metalness: 0.3, roughness: 0.4, clearcoat: 1, clearcoatRoughness: 0.05 }),
-    carbon: S({ map: tex(carbonTexture()), metalness: 0.25, roughness: 0.6 }),
+    cells: P({ map: cellsMap, metalness: 0.3, roughness: 0.4, clearcoat: 1, clearcoatRoughness: 0.05 }),
+    carbon: S({ map: carbonMap, metalness: 0.25, roughness: 0.6 }),
     alu: S({ color: '#c9ced6', metalness: 1, roughness: 0.3 }),
     black: S({ color: '#17191d', metalness: 0.45, roughness: 0.55 }),
     white: S({ color: '#eceff2', metalness: 0, roughness: 0.55 }),
-    osr: S({ map: tex(osrTexture()), metalness: 0.85, roughness: 0.15 }),
-    radiator: S({ map: tex(radiatorTexture()), metalness: 0.08, roughness: 0.45 }),
-    phased: S({ map: tex(phasedTexture()), metalness: 0.5, roughness: 0.45 }),
+    osr: S({ map: osrMap, metalness: 0.85, roughness: 0.15 }),
+    radiator: S({ map: radMap, metalness: 0.08, roughness: 0.45 }),
+    phased: S({ map: phasedMap, metalness: 0.5, roughness: 0.45 }),
     dish: S({ color: '#f1f2f4', metalness: 0.05, roughness: 0.5, side: THREE.DoubleSide }),
     gold: S({ color: '#d8a84e', metalness: 1, roughness: 0.26 }),
     nozzle: S({ color: '#80848b', metalness: 1, roughness: 0.38, side: THREE.DoubleSide }),

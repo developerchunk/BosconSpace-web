@@ -13,7 +13,7 @@ import * as THREE from 'three';
 import {
   makeMaterials, sunUniform, buildRelay, buildAINode, buildResearchCentre,
   buildThirdPartyEO, buildThirdPartyFlat, buildGroundStation,
-} from './models.js?v=2';
+} from './models.js?v=3';
 
 const RE_KM = 6371.0;
 const MU = 398600.4418;
@@ -50,19 +50,56 @@ const idle = (label = '') => {
   });
 };
 
+// Fetch, decode and read pixels in a worker, so the main thread only ever sees a finished buffer.
+// Browsers without OffscreenCanvas in workers get an ImageBitmap (still decoded off the main thread).
+const WORKER_SRC = `self.onmessage = async (e) => {
+  const url = e.data;
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(url + ' ' + res.status);
+    const bm = await createImageBitmap(await res.blob());
+    const c = new OffscreenCanvas(bm.width, bm.height);
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(bm, 0, 0);
+    const d = g.getImageData(0, 0, bm.width, bm.height);
+    self.postMessage({ url, w: bm.width, h: bm.height, buf: d.data.buffer }, [d.data.buffer]);
+  } catch (err) { self.postMessage({ url, error: String(err && err.message || err) }); }
+};`;
+let worker = null;
+export async function loadPixels(url) {
+  const abs = new URL(url, location.href).href;
+  if (typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined') {
+    try {
+      if (!worker) worker = new Worker(URL.createObjectURL(new Blob([WORKER_SRC], { type: 'text/javascript' })));
+      const msg = await new Promise((resolve) => {
+        const on = (e) => { if (e.data.url === abs) { worker.removeEventListener('message', on); resolve(e.data); } };
+        worker.addEventListener('message', on);
+        worker.postMessage(abs);
+      });
+      if (!msg.error) return { w: msg.w, h: msg.h, data: new Uint8Array(msg.buf) };
+      if (/ 4\d\d$| 5\d\d$/.test(msg.error)) throw new Error(msg.error);
+    } catch (e) { if (/ [45]\d\d$/.test(e.message)) throw e; }
+  }
+  const res = await fetch(abs);
+  if (!res.ok) throw new Error(url + ' ' + res.status);
+  const bitmap = await createImageBitmap(await res.blob());
+  return { w: bitmap.width, h: bitmap.height, bitmap };
+}
+
 // Upload a large image without a long main-thread task: allocate the GPU texture once, copy it in
-// 256-row strips (one per idle slice), then build mipmaps. three.js binds the result as an external
+// 128-row strips (one per idle slice), then build mipmaps. three.js binds the result as an external
 // texture (version 0, so it never re-uploads). WebGL1 falls back to a normal one-shot upload.
-async function uploadInStrips(renderer, bitmap, srgb) {
+async function uploadInStrips(renderer, img, srgb) {
   const gl = renderer.getContext();
   const tex = new THREE.Texture();
   if (typeof WebGL2RenderingContext === 'undefined' || !(gl instanceof WebGL2RenderingContext)) {
-    tex.image = bitmap; tex.flipY = false; tex.wrapS = THREE.RepeatWrapping;
-    if (srgb) tex.colorSpace = THREE.SRGBColorSpace;
-    tex.needsUpdate = true;
-    return tex;
+    const t = img.data ? new THREE.DataTexture(img.data, img.w, img.h, THREE.RGBAFormat) : new THREE.Texture(img.bitmap);
+    t.flipY = false; t.wrapS = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    t.needsUpdate = true;
+    return t;
   }
-  const w = bitmap.width, h = bitmap.height, levels = Math.floor(Math.log2(Math.max(w, h))) + 1;
+  const w = img.w, h = img.h, levels = Math.floor(Math.log2(Math.max(w, h))) + 1;
   const glTex = gl.createTexture();
   const store = () => {
     renderer.state.bindTexture(gl.TEXTURE_2D, glTex);
@@ -73,12 +110,19 @@ async function uploadInStrips(renderer, bitmap, srgb) {
   };
   store();
   gl.texStorage2D(gl.TEXTURE_2D, levels, srgb ? gl.SRGB8_ALPHA8 : gl.RGBA8, w, h);
-  for (let y = 0; y < h; y += 256) {
-    const strip = await createImageBitmap(bitmap, 0, y, w, Math.min(256, h - y));
-    await idle('strip ' + w);
-    store();
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, gl.RGBA, gl.UNSIGNED_BYTE, strip);
-    strip.close();
+  for (let y = 0; y < h; y += 128) {
+    const sh = Math.min(128, h - y);
+    if (img.data) {
+      await idle('strip ' + w);
+      store();
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, w, sh, gl.RGBA, gl.UNSIGNED_BYTE, img.data, y * w * 4);
+    } else {
+      const strip = await createImageBitmap(img.bitmap, 0, y, w, sh);
+      await idle('strip ' + w);
+      store();
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, gl.RGBA, gl.UNSIGNED_BYTE, strip);
+      strip.close();
+    }
   }
   await idle('strip ' + w);
   store();
@@ -89,7 +133,8 @@ async function uploadInStrips(renderer, bitmap, srgb) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   const an = gl.getExtension('EXT_texture_filter_anisotropic');
   if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, renderer.capabilities.getMaxAnisotropy()));
-  bitmap.close();
+  if (img.bitmap) img.bitmap.close();
+  img.data = null;
   const props = renderer.properties.get(tex);
   props.__webglTexture = glTex;
   props.__webglInit = true;
@@ -175,18 +220,14 @@ async function build(canvas) {
     scene.add(stars);
   }
 
+  await idle('stars');
   // ---------------------------------------------------------------- Earth
   const earth = new THREE.Group();
   scene.add(earth);
   const aniso = renderer.capabilities.getMaxAnisotropy();
   // phones and small screens get the 2048 maps (about 0.6 MB); large screens the 4096 maps (about 1.5 MB)
   const R = Math.max(screen.width, screen.height) * (window.devicePixelRatio || 1) > 2200 && renderer.capabilities.maxTextureSize >= 4096 ? 4096 : 2048;
-  const loadBitmap = async (url) => {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(url + ' ' + res.status);
-    return createImageBitmap(await res.blob()); // decoded off the main thread
-  };
-  const texP = Promise.all([loadBitmap(`/assets/earth/day-${R}.jpg`), loadBitmap(`/assets/earth/night-${R}.jpg`), loadBitmap('/assets/earth/clouds-1024.png')]);
+  const texP = Promise.all([loadPixels(`/assets/earth/day-${R}.jpg`), loadPixels(`/assets/earth/night-${R}.jpg`), loadPixels('/assets/earth/clouds-1024.png')]);
   const blank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1); blank.needsUpdate = true;
   const dayTex = blank, nightTex = blank, cloudTex = blank;
 
@@ -292,7 +333,7 @@ async function build(canvas) {
   const boscon = sats.filter((s) => s.boscon);
 
   await idle('orbits');
-  const mats = makeMaterials(renderer);
+  const mats = await makeMaterials(renderer, { pause: (l) => idle(l) });
   const MODELS = {};
   let prevLabel = 'materials';
   for (const [k, fn] of [['relay', buildRelay], ['ai', buildAINode], ['rc', buildResearchCentre], ['tpEO', buildThirdPartyEO], ['tpFlat', buildThirdPartyFlat]]) { await idle(prevLabel); MODELS[k] = fn(); prevLabel = 'model ' + k; }
@@ -660,8 +701,9 @@ async function build(canvas) {
   }
 
   // finish loading without blocking: textures one upload per idle slice, shaders compiled in parallel
-  const [dB, nB, cB] = await texP;
   await idle('scene build');
+  const [dB, nB, cB] = await texP;
+  await idle('textures arrived');
   earthU.uDay.value = await uploadInStrips(renderer, dB, true);
   earthU.uNight.value = await uploadInStrips(renderer, nB, true);
   earthU.uClouds.value = await uploadInStrips(renderer, cB, false);

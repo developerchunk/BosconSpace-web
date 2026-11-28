@@ -148,7 +148,7 @@
     window.addEventListener('resize', update);
     update();
 
-    const fallback = () => { $('.orbit__fallback').hidden = false; canvas.hidden = true; };
+    const fallback = () => { const im = $('.orbit__fallback'); if (im.dataset.src) { im.src = im.dataset.src; im.removeAttribute('data-src'); } im.hidden = false; canvas.hidden = true; };
     let gl = false;
     try { const c = document.createElement('canvas'); gl = !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { gl = false; }
     if (!gl) fallback();
@@ -157,14 +157,17 @@
       const load = () => {
         if (loading) return;
         loading = true;
-        import('/js/mesh3d/scene.js?v=7').then((m) => {
+        import('/js/mesh3d/scene.js?v=9').then((m) => {
           scene = m.createOrbitStory(canvas, { onReady: () => canvas.classList.add('is-ready'), onError: fallback });
           scene.setProgress(progress);
           scene.setVisible(onScreen);
           window.__orbit = scene;
         }).catch(fallback);
       };
-      // fetch three.js and the imagery a little before the section arrives; render only while it is on screen
+      // start while the reader is still on the hero: once the page is idle after load, or when the
+      // section comes within 1.5 screens, whichever is first. Render only while it is on screen.
+      const whenIdle = () => (window.requestIdleCallback ? requestIdleCallback(load, { timeout: 4000 }) : setTimeout(load, 1500));
+      if (document.readyState === 'complete') whenIdle(); else window.addEventListener('load', whenIdle, { once: true });
       new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) load(); }, { rootMargin: '150% 0px' }).observe(track);
       new IntersectionObserver((es) => { es.forEach((e) => { onScreen = e.isIntersecting; if (scene) scene.setVisible(onScreen); }); }, { rootMargin: '0px' }).observe(track);
     }
