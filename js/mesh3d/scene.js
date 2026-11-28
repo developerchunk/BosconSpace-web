@@ -42,12 +42,22 @@ const latlon = (lat, lon, out = new THREE.Vector3()) =>
 // hand the main thread back to the browser between setup steps
 const slices = []; // [label, ms of main-thread work before this yield], kept for checking that no slice is long
 let sliceStart = 0;
-const idle = (label = '') => {
+// Setup also waits until the reader is not scrolling, so a slow step can only land on a still page.
+// Lenis keeps firing scroll events while its smoothing settles, which counts as scrolling too.
+let lastInput = 0;
+for (const ev of ['scroll', 'wheel', 'touchmove', 'keydown', 'pointerdown']) {
+  window.addEventListener(ev, () => { lastInput = performance.now(); }, { passive: true, capture: true });
+}
+async function quiet(ms, maxWait) {
+  const t0 = performance.now();
+  while (performance.now() - lastInput < ms && performance.now() - t0 < maxWait) await new Promise((r) => setTimeout(r, 60));
+}
+// strict: for steps that cannot be split (WebGL context, environment map, shader compile, first frame)
+const idle = async (label = '', strict = false) => {
   if (sliceStart) slices.push([label, Math.round(performance.now() - sliceStart)]);
-  return new Promise((r) => {
-    const go = () => { sliceStart = performance.now(); r(); };
-    if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 150 }); else setTimeout(go, 16);
-  });
+  await quiet(strict ? 300 : 200, Infinity); // never during a scroll, however long it lasts
+  await new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 150 }) : setTimeout(r, 16)));
+  sliceStart = performance.now();
 };
 
 // Fetch, decode and read pixels in a worker, so the main thread only ever sees a finished buffer.
@@ -124,7 +134,7 @@ async function uploadInStrips(renderer, img, srgb) {
       strip.close();
     }
   }
-  await idle('strip ' + w);
+  await idle('strip ' + w, true);
   store();
   gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
@@ -160,6 +170,7 @@ export function createOrbitStory(canvas, { onReady, onError } = {}) {
 }
 
 async function build(canvas) {
+  await idle('', true);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   const maxPR = Math.min(window.devicePixelRatio || 1, 1.75);
   let pixelRatio = maxPR;
@@ -174,6 +185,7 @@ async function build(canvas) {
   const sunDir = latlon(SUBSOLAR.lat, SUBSOLAR.lon);
   sunUniform.value.copy(sunDir);
 
+  await idle('renderer', true);
   // ---------------------------------------------------------------- light and environment
   {
     const env = new THREE.Scene();
@@ -191,7 +203,7 @@ async function build(canvas) {
   const sunLight = new THREE.DirectionalLight(0xfff6ec, 3.3);
   sunLight.position.copy(sunDir).multiplyScalar(10);
   scene.add(sunLight, sunLight.target, new THREE.AmbientLight(0x2b3340, 0.25));
-  await idle('renderer+env');
+  await idle('environment map');
 
   // ---------------------------------------------------------------- stars, neutral and sparse
   const starMat = new THREE.ShaderMaterial({
@@ -707,11 +719,11 @@ async function build(canvas) {
   earthU.uDay.value = await uploadInStrips(renderer, dB, true);
   earthU.uNight.value = await uploadInStrips(renderer, nB, true);
   earthU.uClouds.value = await uploadInStrips(renderer, cB, false);
-  await idle('mipmaps');
+  await idle('mipmaps', true);
   resize();
   updateFleet();
   if (renderer.compileAsync) await renderer.compileAsync(scene, camera);
-  await idle('compile');
+  await idle('compile', true);
   frame(0, 0);
   await idle('first frame'); // first frame while the canvas is still transparent: uploads geometry once
 
