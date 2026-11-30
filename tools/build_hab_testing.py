@@ -12,7 +12,8 @@ and the copy is checked for em dashes.
 
 Pages chosen by Aditya on 2026-11-24: HAB-2, HAB-1 build pages, CAD viewers, ground station, and the
 full HAB-1 flight page (private flight data, allowed behind the PIN only). Not included: the
-fundraise deck, the DRDO and ISRO briefs, the restricted-area map.
+fundraise deck, the DRDO and ISRO briefs, the restricted-area map. Added 2026-11-30 (Aditya): the
+compute probe P1 3D model (spb-launch/cad/viewer), all three builds.
 """
 import html
 import os
@@ -27,6 +28,10 @@ WEB = {".html", ".js", ".css", ".json", ".png", ".jpg", ".jpeg", ".webp", ".svg"
 
 # group, slug, source (a folder, or one .html file), pages in it [(file, title, what it is)]
 MANIFEST = [
+    ("Stratospheric compute: probe P1", "spb-probe-p1", "spb-launch/cad/viewer", [
+        ("index.html", "Compute probe P1, Hyderabad build",
+         "Two Jetson AGX Thor T5000 in a 1 atm vessel, Galden loops, the radiator fin behind, a 2.02 m2 array at 45 deg on a "
+         "rotator. Every part with size and mass, the heat path, section cuts. Revision 4.")]),
     ("HAB-2: second flight", "hab-2-probe", "hab-2/cad/viewer", [
         ("index.html", "HAB-2 probe: radiators and heat path",
          "3D layout of the payload: Orin Nano, copper spreader, paraffin, eight heat pipes, four white radiator panels, 4S2P pack. Show the heat path, section cuts.")]),
@@ -77,6 +82,13 @@ MANIFEST = [
 # variable HAB_MAPBOX_TOKEN (GitHub push protection rejected the token in hab1.js, 2026-11-24).
 CONFIG_JS = "/hab-testing/config.js"
 TOKEN = re.compile(r"\b(?:pk|sk|tk)\.eyJ[A-Za-z0-9._-]{20,}")
+
+# More links into a copied page (slug -> [(query, title, what)]): the probe page's other builds.
+EXTRA_LINKS = {"spb-probe-p1": [
+    ("?v=e", "Compute probe P1, Esrange build", "The same probe set for Esrange in polar summer: array at 15 deg on a raised "
+     "spar, cells on the flight-safety box."),
+    ("?v=b", "Compute probe P1-B, battery only", "The comparison build: same compute, rotator and fin, a 13S18P pack for 8 h, "
+     "no array.")]}
 
 EXTRA_FILES = {"hab-2-yagi": [("hab-2/cad/yagi/out/yagi_10el_fabrication.pdf", "10-element fabrication sheets (PDF)"),
                               ("hab-2/cad/yagi/out/yagi_6el_fabrication.pdf", "6-element fabrication sheets (PDF)")]}
@@ -153,6 +165,8 @@ def index_html():
     for g, slug, src, pages in MANIFEST:
         for page, title, what in pages:
             groups.setdefault(g, []).append((clean_url(slug, page), title, what))
+        for q, title, what in EXTRA_LINKS.get(slug, []):
+            groups[g].append((clean_url(slug, "index.html") + q, title, what))
         for f, label in EXTRA_FILES.get(slug, []):
             groups[g].append((f"/hab-testing/{slug}/files/{os.path.basename(f)}", label, "Print or send to the workshop."))
     cards = []
@@ -160,7 +174,7 @@ def index_html():
         lis = "".join(f'<li><a href="{u}"><span class="t">{html.escape(t)}</span><span class="w">{html.escape(w)}</span></a></li>'
                       for u, t, w in items)
         cards.append(f"<section><h2>{html.escape(g)}</h2><ul>{lis}</ul></section>")
-    n = sum(len(pages) for *_, pages in MANIFEST)
+    n = sum(len(pages) for *_, pages in MANIFEST) + sum(len(v) for v in EXTRA_LINKS.values())
     npdf = sum(len(v) for v in EXTRA_FILES.values())
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -185,7 +199,7 @@ li a:hover{{border-color:var(--fg)}}
 .t{{display:block;font-weight:500;margin-bottom:4px}}.w{{display:block;color:var(--dim);font-size:14px}}
 footer{{color:var(--mute);font-size:13px;margin-top:48px;border-top:1px solid var(--rule);padding-top:16px}}
 </style></head><body><div class="wrap">
-<header><div><h1>HAB testing</h1><p class="sub">Boscon Space internal pages: {n} pages and {npdf} PDFs from HAB-1 and HAB-2, the 3D models and the ground station. Private: please do not share these links.</p></div>
+<header><div><h1>HAB testing</h1><p class="sub">Boscon Space internal pages: {n} pages and {npdf} PDFs from HAB-1, HAB-2 and the stratospheric compute probe, the 3D models and the ground station. Private: please do not share these links.</p></div>
 <a class="lock" href="/hab-testing/lock">Lock</a></header>
 {''.join(cards)}
 <footer>Built by website/tools/build_hab_testing.py from the BosconSpace repo. Pages are copies; rebuild after a source changes.</footer>

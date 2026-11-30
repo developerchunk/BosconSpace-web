@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en"><head>
+<base href="/hab-testing/spb-probe-p1/">
+<meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compute Probe P1</title>
+<style>
+:root{--bg:#f4f5f7;--panel:#fff;--ink:#1d2330;--muted:#5d6675;--rule:#dde1e7;--accent:#c8743a;--canvas:#e6e9ee;--chip:#eef1f5;--cold:#2f6f9f;--bar:#c8743a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151b;--panel:#1a1f27;--ink:#e6e9ee;--muted:#9aa3b1;--rule:#2b323d;--accent:#e08a4e;--canvas:#0f1217;--chip:#232a34;--cold:#6fa8d6;--bar:#e08a4e}}
+:root[data-theme="dark"]{--bg:#12151b;--panel:#1a1f27;--ink:#e6e9ee;--muted:#9aa3b1;--rule:#2b323d;--accent:#e08a4e;--canvas:#0f1217;--chip:#232a34;--cold:#6fa8d6;--bar:#e08a4e}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.app{display:grid;grid-template-columns:380px 1fr;height:100vh}
+aside{background:var(--panel);border-right:1px solid var(--rule);overflow-y:auto;padding:18px}
+h1{font-size:18px;margin:0 0 4px}.sub{color:var(--muted);font-size:12.5px;margin-bottom:10px}
+h2{font-size:11.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:18px 0 8px}
+.row{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:13px}.row label{flex:1;cursor:pointer}.row .g{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sw{width:12px;height:12px;border-radius:3px;border:1px solid rgba(0,0,0,.25);flex:none}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.lab{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}
+button,select{padding:6px 10px;border:1px solid var(--rule);background:var(--chip);color:var(--ink);border-radius:6px;cursor:pointer;font-size:12.5px}
+button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+ol,ul{padding-left:18px;margin:0}li{margin-bottom:5px;font-size:13px}
+.card{border:1px solid var(--rule);border-radius:8px;padding:10px;background:var(--chip);font-size:13px;min-height:58px}
+.card b{display:block;margin-bottom:2px}.card .m{color:var(--muted);font-size:12px}
+.total{font-size:26px;font-weight:650;font-variant-numeric:tabular-nums;margin:2px 0}
+.bar{height:6px;background:var(--chip);border-radius:3px;overflow:hidden;margin:2px 0 6px}.bar i{display:block;height:100%;background:var(--bar)}
+details{border-top:1px solid var(--rule);padding:6px 0}summary{cursor:pointer;font-size:13px;display:flex;justify-content:space-between;gap:8px}
+summary span{color:var(--muted);font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:6px}th,td{text-align:left;padding:3px 4px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{color:var(--muted);font-weight:600}td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+main{position:relative;background:var(--canvas);min-height:0}canvas{display:block;width:100%;height:100%}
+.hud{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--muted)}
+.legend{position:absolute;right:12px;top:12px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;font-size:12px;max-width:270px;display:none}
+.legend.show{display:block}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+@media (max-width:760px){.app{grid-template-columns:1fr;grid-template-rows:60vh auto;height:auto}main{order:-1;height:60vh}aside{border-right:0;border-top:1px solid var(--rule)}}
+.fs{position:absolute;right:12px;bottom:10px;z-index:3}
+.app.full{grid-template-columns:1fr!important;grid-template-rows:100vh!important;height:100vh!important}
+.app.full aside{display:none}.app.full main{height:100vh!important}
+</style></head><body><div class="app"><aside>
+<h1 id="title">Compute probe P1</h1>
+<div class="btns" style="margin:6px 0 10px"><a href="/hab-testing/spb-probe-p1?" id="v_s"><button>P1 Hyderabad (45° array)</button></a><a href="/hab-testing/spb-probe-p1?v=e" id="v_e"><button>P1 Esrange (15° array)</button></a><a href="/hab-testing/spb-probe-p1?v=b" id="v_b"><button>Battery only (P1-B, comparison)</button></a></div>
+<div class="sub" id="sub"></div>
+
+<h2>Mass</h2>
+<div class="total" id="total"></div>
+<div class="sub" style="margin:0">Parachute not included. Many masses are <b>assumed</b>; each part says where its number comes from.</div>
+<div id="bygroup" style="margin-top:8px"></div>
+
+<h2>View</h2>
+<div class="btns" style="margin-bottom:8px"><button id="b_full" class="on">Full model</button><button id="b_half">Half (cut open)</button></div>
+<div class="btns"><button id="b_heat">Show the heat path</button><button id="b_reset">Reset view</button><button id="b_close">Close up: vessel</button></div>
+<div class="lab" style="margin-top:10px"><span>Shells see-through (vessel, jacket, battery box)</span><span id="sov">35%</span></div><input id="so" type="range" min="0" max="100" value="35">
+<div class="lab" style="margin-top:6px"><span>Explode</span><span id="exv">0 mm</span></div><input id="ex" type="range" min="0" max="220" value="0">
+<div class="lab" style="margin-top:6px"><span>Section</span><select id="ax"><option value="off">off</option><option value="x">cut at x = 0 (through both nodes)</option><option value="y">cut at y = 0 (front half removed)</option><option value="z">cut through the vessel, from above</option></select></div>
+
+<h2>Part (click one in the model)</h2>
+<div class="card" id="pick"><b>Nothing selected</b><span class="m">Click a part to see what it is, its size, its mass and where the mass comes from.</span></div>
+
+<h2>Show</h2>
+<div id="groups"></div>
+
+<h2>Parts list: every part, size and mass</h2>
+<div id="bom"></div>
+
+<h2>Power</h2>
+<ul id="power"></ul>
+
+<h2>How the heat leaves</h2>
+<ol>
+<li><b>Thor plate to lid:</b> each module hangs upside down from the 12 mm aluminium lid. Its flat thermal transfer plate (max 80 °C) presses on the lid through a 1 mm gap pad.</li>
+<li><b>Lid to cold plate:</b> outside, on the vacuum side, an aluminium cold plate sits over each node. <b>No coolant enters the vessel.</b></li>
+<li><b>Pumped loop:</b> Galden HT135 (pour point −100 °C, non-flammable, dielectric), two pumps in parallel, accumulator, bypass valve for the cold ascent.</li>
+<li id="radtext"></li>
+<li><b>Everything else inside</b> (SSDs, carrier parts, avionics, science) is cooled by the 1 atm air moved by a small fan onto the cold lid.</li>
+</ol>
+
+<h2>Checks (all can fail)</h2>
+<ul>
+<li>No two parts overlap; everything inside the vessel fits its cavity.</li>
+<li id="batt"></li>
+<li id="arraycheck"></li>
+<li>Vessel at 1 atm: shell 6.7 MPa, bottom 59 MPa, lid 15 MPa against 69 MPa allowed; <b>lid bows 0.12 mm</b> against 0.15 mm. An 8 mm lid bows 0.40 mm and fails: that is the break test.</li>
+<li>Thor plate about 66 °C at 130 W with coolant at 55 °C (resistances partly assumed).</li>
+<li id="cgcheck"></li>
+<li><span id="linecheck"></span> (60° recommended, CSBF minimum 30°); one line alone carries the gondola at 12.4 g × 1.15 × 2.0 (12.8 kN against an assumed 15 kN line).</li>
+<li id="padcheck"></li>
+<li id="radcheck"></li>
+<li id="deadcheck"></li>
+</ul>
+
+<h2>Structure and flight train (revision 2, from real gondolas)</h2>
+<ul>
+<li><b>Flight train, top down:</b> termination fitting with two independent cutters, parachute (about 5.7 m), a parachute release that fires only after landing, the <b>flight-safety box</b> with its own battery, transponder, backup tracker and GPS, then the rotator and the four lines. Flight safety is kept apart from the science system, as on CSBF and CNES flights.</li>
+<li><b>No backup array (revision 3, <code>docs/16</code>):</b> CSBF flies an unpointed array as well as a rotator. Here, with the rotator dead, the main panel still turns with the gondola and averages far more than the 40 W the avionics need, so the backup array was removed.</li>
+<li><b>Crush pad:</b> an inverted pyramid of paper honeycomb (CSBF practice). A full slab of foam would stop the gondola in about 2 cm at tens of g.</li>
+<li><b>Joints:</b> bolted with gusset plates, no welds in the load path (welding 6061-T6 drops it from 32 to 12 ksi). Not modelled in detail.</li>
+<li><b>Balance:</b> the array in front and the radiator fin behind balance each other; the pack sits a little toward the fin side; the apex sits over the centre of gravity.</li>
+</ul>
+</aside>
+<main><canvas id="c"></canvas><div class="legend" id="legend"><div><i style="background:#ffc04d"></i>heat: Thor plate, lid, cold plate, loop, radiator</div><div style="margin-top:4px"><i style="background:var(--cold)"></i>infrared leaving both faces of the white fin</div></div><div class="hud">drag to orbit · right-drag to pan · scroll to zoom · click a part</div><button class="fs" id="b_fs">Full screen</button></main></div>
+<script src="three.min.js"></script><script src="OrbitControls.js"></script>
+<script>const VAR=({b:"b",e:"e"})[new URLSearchParams(location.search).get("v")]||"s";document.write('<script src='+JSON.stringify(({b:"probe_data_b.js",e:"probe_data_e.js",s:"probe_data.js"})[VAR])+'><\/script>');</script>
+<script>
+(function(){
+const M=PROBE.meta,css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const kg=g=>(g/1000).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+" kg";
+const canvas=document.getElementById("c"),renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.localClippingEnabled=true;
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(32,1,1,20000),controls=new THREE.OrbitControls(camera,canvas);controls.enableDamping=true;
+scene.add(new THREE.HemisphereLight(0xffffff,0x8890a0,0.75));const sun=new THREE.DirectionalLight(0xffffff,0.75);sun.position.set(1.2,2,1.4);scene.add(sun);
+const fill=new THREE.DirectionalLight(0xffffff,0.3);fill.position.set(-1.5,-.4,-1);scene.add(fill);
+scene.background=new THREE.Color(css("--canvas"));
+const clip=new THREE.Plane(new THREE.Vector3(1,0,0),1e6);
+function dec(b){const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new Float32Array(u.buffer);}
+const root=new THREE.Group();root.rotation.x=-Math.PI/2;scene.add(root);
+const ZC=M.z_center;root.position.y=-ZC;
+const SHELLS=new Set(["jacket","vessel_shell","battery_box"]);
+const items=[],byGroup={};
+for(const o of PROBE.parts){
+ const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(dec(o.pos),3));geo.computeVertexNormals();
+ const shell=SHELLS.has(o.name);
+ const metal=/^(vessel|coldplate|frame|posts|tray|brackets|apex|top_plate|rtube|feed)/.test(o.name);
+ const mat=new THREE.MeshStandardMaterial({color:o.color,roughness:.55,metalness:metal?.3:0,side:THREE.DoubleSide,clippingPlanes:[clip],transparent:shell,opacity:shell?.35:1,depthWrite:!shell});
+ if(o.name==="solar_cells"||o.name==="safety_cells"){mat.polygonOffset=true;mat.polygonOffsetFactor=-4;mat.polygonOffsetUnits=-4;}  // cells bonded to a backing: draw them on top
+ const mesh=new THREE.Mesh(geo,mat);mesh.userData=o;mesh.renderOrder=shell?2:1;
+ const edges=new THREE.LineSegments(new THREE.EdgesGeometry(geo,28),new THREE.LineBasicMaterial({color:0x10151c,transparent:true,opacity:shell?.12:.25,clippingPlanes:[clip]}));
+ const h=new THREE.Group();h.add(mesh);h.add(edges);h.userData=o;root.add(h);
+ const it={h,mesh,mat,o,shell};items.push(it);(byGroup[o.group]=byGroup[o.group]||[]).push(it);
+}
+// mass panel
+document.getElementById("total").textContent=kg(M.total_g);
+const solar=M.variant==="solar",esr=M.campaign==="esr",A=M.array,R=M.radiator;
+document.getElementById("v_"+VAR).querySelector("button").classList.add("on");
+document.getElementById("title").textContent=solar?(esr?"Compute probe P1, set for Esrange":"Compute probe P1, set for Hyderabad"):"Compute probe P1-B (battery only, comparison)";
+document.title=solar?(esr?"Compute Probe P1 Esrange":"Compute Probe P1"):"Compute Probe P1-B";
+document.getElementById("sub").innerHTML=(solar
+ ?"The next compute flight's payload: two NVIDIA Jetson AGX Thor T5000 nodes in a small sealed vessel at about 1 atm, cooled through the lid into two pumped Galden loops and one white radiator fin behind the gondola. <b>Solar is compulsory</b> (Aditya, 29 Nov 2026): a "+A.area.toFixed(2)+" m² array on a rotator powers the compute at float; a "+M.pack+" pack covers ascent, descent and reserve. <b>Revision 3</b> (<code>docs/16</code>): the rotator stays, the array tilt is set per campaign, no backup array. <b>Revision 4</b> (<code>docs/17</code>): the radiator is one fin on the side away from the sun, so both its faces see space. "
+   +(esr?"<b>Esrange, polar summer:</b> the sun never sets at float, so the compute can run for the whole 4 to 7 days. The array stands at 15° on a raised spar, and the flight-safety box carries its own cells."
+        :"<b>Hyderabad, TIFR season:</b> about 8 h at float in daylight; the array at 45°.")
+ :"The battery-only build, kept for comparison: the same compute, vessel, rotator and radiator fin, with a "+M.pack+" pack for 8 h and no array. It keeps the rotator because without pointing no radiator layout avoids sun on a face (<code>docs/17</code>).")
+ +" From <code>spb-launch/cad/probe.py</code>; notes in <code>spb-launch/docs/14-compute-probe.md</code> and <code>16-best-configuration.md</code>. A layout, mass and fit model, not a build pack. Nothing is built.";
+document.getElementById("batt").textContent=`Battery ${M.pack}: ${M.battery_wh.toLocaleString()} Wh nominal against ${M.need_wh.toLocaleString()} Wh for ${M.batt_h} h at full load (needs 1.10x).`;
+const ac=document.getElementById("arraycheck");
+if(solar)ac.textContent=`Array ${A.area} m² against ${A.need_m2} m² needed at ${A.tilt}° for ${M.site} (energy and pack bridging): ${(A.area/A.need_m2).toFixed(2)}x, need 1.15x. Rated ${A.rated} W against ${A.need} W (load × 1.5). At Esrange a 45° panel would need 2.07 m²: that is a break test.`;else ac.remove();
+const off=Math.round(Math.hypot(M.apex[0],M.apex[1]));
+document.getElementById("cgcheck").textContent=(solar?`The array in front and the radiator fin behind balance each other: the centre of gravity`:`With no array in front, the radiator fin behind pulls the centre of gravity toward it: it`)+` sits about ${off} mm off the frame's axis, and the suspension apex over it, at (${M.apex[0]}, ${M.apex[1]}) mm. Forced to (0, 120) mm, where revision 3 had it, the check fails: that is part of the break test.`;
+document.getElementById("linecheck").textContent=`Suspension lines ${M.lines[0]} to ${M.lines[1]}° from horizontal`;
+document.getElementById("padcheck").textContent=`Crush pad stops ${M.pad.kg} kg from 7 m/s in ${M.pad.stroke} of ${M.pad.usable} mm usable at ${M.pad.g} g (limit 15 g).`;
+document.getElementById("radcheck").textContent=`Radiator fin ${R.area} m², ray traced: ${R.watts} W at 45 °C, ${R.net} W after the sun that reaches a face within the 15° pointing error (${R.q_edge} W/m²), against 397 W (345 W × 1.15). `+(solar?`With the rotator dead and the sun squarely on a face (${R.q_face} W/m²) it still rejects the heat of the ${Math.round(A.dead*100)}% of compute the spinning array can power.`:`With the rotator dead the Thors throttle to what it can reject.`)+` Rated as the old side panels, the check fails: that is its break test.`;
+const dc=document.getElementById("deadcheck");
+if(solar)dc.textContent=`Rotator dead: the panel spinning with the gondola averages ${A.dead_w} W to the bus (${Math.round(A.dead*100)}% of pointed) against 2 × 40 W of avionics`+(esr?`; the safety-box cells average ${A.skin.avg} W against 1.2 × 5 W (assumed draw).`:".");else dc.remove();
+document.getElementById("radtext").innerHTML=`<b>Radiator fin (revision 4):</b> one white aluminium fin, ${M.fin.l} × ${M.fin.h} mm (${R.area} m²), behind the gondola on the side away from the sun, on two booms. Node a's loop is bonded to one face and node b's to the other, runs interleaved at 88 mm. The rotator holds it edge-on to the sun. Each face sees ${Math.round(R.sky*100)}% sky, ${Math.round(R.gondola*100)}% gondola and ${Math.round(R.array*100)}% array (ray traced). The two side panels it replaces looked 73% at the gondola from their inner faces and fell short (<code>docs/17</code>).`;
+document.getElementById("power").innerHTML=solar
+ ?`<li><b>Array:</b> ${A.w} × ${A.h} mm (${A.area} m²) of 22% silicon on a 5 mm honeycomb backing, on booms and struts from the frame. Rated ${A.rated} W. <b>Tilt set per campaign</b>: ${A.tilt}° here (45° for Hyderabad, 15° for Esrange, where the sun stays between about −1° and 46° all day and night)`+(esr?"; two posts raise the spar so the lower edge stays at the same height.":".")+`</li><li><b>Pointing:</b> a rotator in the flight train turns the +y face to the sun (sun sensor on the spar), as on EUSO-SPB2, COSI, CREAM and World View. It needs only about ±15°. The same pointing keeps both radiators edge-on to the sun. Its 3 kg is assumed: no small rotator product was found, so it has to be built and torsion-tested.</li><li><b>If the rotator fails:</b> the Thors throttle to the power the spinning panel gives, ${Math.round(A.dead*100)}% of full compute on average.</li>`+(esr?`<li><b>Flight safety for days:</b> its box carries 0.101 m² of cells on its four sides, about ${A.skin.avg} W, because its own pack lasts hours.</li>`:"")+`<li><b>Battery:</b> ${M.pack} Molicel P45B, ${M.battery_wh.toLocaleString()} Wh: ascent before the sun is high, descent, and a reserve for cloud or pointing loss. MPPT charge controller on the deck.</li><li><b>Risks:</b> the array's lower edge sits about 2 cm above the pad's top, so landing may damage it; the rotator mass and pointing are assumptions.</li>`
+ :`<li><b>Battery only:</b> ${M.pack} Molicel P45B, ${M.battery_wh.toLocaleString()} Wh for 8 h at full load. Heaviest block of the probe.</li>`;
+const order=Object.keys(M.groups).concat(["mass-only"]);
+const bg=document.getElementById("bygroup"),maxg=Math.max(...Object.values(M.by_group));
+for(const g of order){if(!M.by_group[g])continue;const lab=g==="mass-only"?"Coolant, wiring, fasteners, paint (not drawn)":M.groups[g];
+ const d=document.createElement("div");d.innerHTML=`<div class="lab"><span>${lab}</span><span>${kg(M.by_group[g])} · ${Math.round(M.by_group[g]/M.total_g*100)}%</span></div><div class="bar"><i style="width:${M.by_group[g]/maxg*100}%"></i></div>`;bg.appendChild(d);}
+// groups toggles
+const gdiv=document.getElementById("groups");
+for(const g of Object.keys(M.groups)){if(!byGroup[g])continue;
+ const r=document.createElement("div");r.className="row";
+ r.innerHTML=`<input type="checkbox" id="g_${g}" checked><span class="sw" style="background:${byGroup[g][0].o.color}"></span><label for="g_${g}">${M.groups[g]}</label><span class="g">${kg(M.by_group[g])}</span>`;
+ gdiv.appendChild(r);r.querySelector("input").onchange=e=>{for(const i of byGroup[g])i.h.visible=e.target.checked;};
+}
+// BOM
+const bdiv=document.getElementById("bom"),esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+for(const g of order){const rows=M.bom.filter(r=>r.group===g);if(!rows.length)continue;
+ const sum=rows.reduce((s,r)=>s+r.total,0);const lab=g==="mass-only"?"Not drawn: coolant, wiring, fasteners, paint":M.groups[g];
+ const d=document.createElement("details");
+ d.innerHTML=`<summary>${esc(lab)}<span>${kg(sum)}</span></summary><table><tr><th>Part</th><th>Qty</th><th>Size, mm</th><th class="n">Each</th><th class="n">Total</th></tr>`+
+  rows.map(r=>`<tr title="${esc(r.src)}"><td>${esc(r.kind)}<br><span style="color:var(--muted)">${esc(r.src)}</span></td><td>${r.qty}</td><td>${esc(r.size)}</td><td class="n">${r.each.toLocaleString()} g</td><td class="n">${r.total.toLocaleString()} g</td></tr>`).join("")+`</table>`;
+ bdiv.appendChild(d);}
+// explode, shells, section
+const ex=document.getElementById("ex"),so=document.getElementById("so");
+function doEx(){const v=+ex.value;document.getElementById("exv").textContent=v+" mm";for(const i of items){const d=i.o.explode;i.h.position.set(d[0]*v,d[1]*v,d[2]*v);}}
+function doSo(){const v=+so.value/100;document.getElementById("sov").textContent=Math.round(v*100)+"%";for(const i of items)if(i.shell){i.mat.opacity=v;i.h.visible=v>0;i.mat.depthWrite=v>=.99;}}
+ex.oninput=doEx;so.oninput=doSo;
+const axSel=document.getElementById("ax"),bFull=document.getElementById("b_full"),bHalf=document.getElementById("b_half");
+let lastCut="x";
+function setCut(a){
+ if(a==="off")clip.set(new THREE.Vector3(1,0,0),1e6);
+ if(a==="x")clip.set(new THREE.Vector3(-1,0,0),0);
+ if(a==="y")clip.set(new THREE.Vector3(0,0,-1),0);
+ if(a==="z")clip.set(new THREE.Vector3(0,-1,0),M.cuts.z_vessel-ZC);
+ if(a!=="off")lastCut=a;
+ axSel.value=a;bFull.classList.toggle("on",a==="off");bHalf.classList.toggle("on",a!=="off");
+}
+axSel.onchange=e=>setCut(e.target.value);
+bFull.onclick=()=>setCut("off");
+bHalf.onclick=()=>setCut(lastCut);
+// picking
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let picked=null,down=null;
+canvas.addEventListener("pointerdown",e=>{down=[e.clientX,e.clientY];});
+canvas.addEventListener("pointerup",e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>4)return;
+ const r=canvas.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mouse,camera);
+ const vis=items.filter(i=>i.h.visible&&!(i.shell&&+so.value<60)).map(i=>i.mesh);
+ const hit=ray.intersectObjects(vis,false).find(x=>clip.distanceToPoint(x.point)>=0);
+ if(picked)picked.mat.emissive.setHex(0);
+ const card=document.getElementById("pick");
+ if(!hit){picked=null;card.innerHTML='<b>Nothing selected</b><span class="m">Click a part to see what it is, its size, its mass and where the mass comes from.</span>';return;}
+ picked=items.find(i=>i.mesh===hit.object);picked.mat.emissive.setHex(0x553311);
+ const o=picked.o;card.innerHTML=`<b>${esc(o.label)}</b><span class="m">${o.grams.toLocaleString()} g · ${esc(o.size)} mm<br>${esc(o.src)}<br>${esc(M.groups[o.group]||o.group)} · <code>${o.name}</code></span>`;
+});
+// heat path
+const flow=new THREE.Group();root.add(flow);flow.visible=false;
+const hotM=new THREE.MeshBasicMaterial({color:0xffc04d,depthTest:false,transparent:true,opacity:.95}),coldM=new THREE.MeshBasicMaterial({color:css("--cold")});
+const paths=M.heat.map(h=>{const p=h.pts.map(a=>new THREE.Vector3(a[0],a[1],a[2]));const L=[0];for(let i=1;i<p.length;i++)L.push(L[i-1]+p[i].distanceTo(p[i-1]));return {p,L,side:h.side};});
+const dots=[];for(const P of paths)for(let k=0;k<26;k++){const m=new THREE.Mesh(new THREE.SphereGeometry(7,12,8),hotM);m.renderOrder=5;m.userData={P,t:k/26};flow.add(m);dots.push(m);}
+const rays=[];for(const s of [-1,1])for(let k=0;k<10;k++){const m=new THREE.Mesh(new THREE.CylinderGeometry(2,2,30,6),coldM);m.rotation.z=Math.PI/2;
+ m.userData={s,y:M.fin.y0-80-(k%5)*((M.fin.l-160)/4),z:M.fin.z0+90+Math.floor(k/5)*(M.fin.h-180),t:k/10};flow.add(m);rays.push(m);}
+function at(P,t){const d=t*P.L[P.L.length-1];let i=1;while(i<P.L.length-1&&P.L[i]<d)i++;const w=(d-P.L[i-1])/Math.max(P.L[i]-P.L[i-1],1e-6);return P.p[i-1].clone().lerp(P.p[i],Math.min(Math.max(w,0),1));}
+let heat=false;const bh=document.getElementById("b_heat");
+bh.onclick=()=>{heat=!heat;bh.classList.toggle("on",heat);bh.textContent=heat?"Hide the heat path":"Show the heat path";flow.visible=heat;document.getElementById("legend").classList.toggle("show",heat);
+ for(const i of items){if(i.shell)continue;const th=i.o.group==="thermal"||/^(thor|vessel_lid|gap_pad)/.test(i.o.name);i.mat.transparent=heat&&!th;i.mat.opacity=heat&&!th?.15:1;i.mat.depthWrite=!(heat&&!th);}};
+function home(){controls.target.set(0,250,250);camera.position.set(3900,1500,-3100);controls.update();}
+function close(){controls.target.set(0,260-ZC,0);camera.position.set(260,480-ZC+260,1250);controls.update();}
+document.getElementById("b_reset").onclick=home;document.getElementById("b_close").onclick=close;
+function rs(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/Math.max(h,1);camera.updateProjectionMatrix();}
+const app=document.querySelector(".app"),bFs=document.getElementById("b_fs");
+bFs.onclick=()=>{const on=app.classList.toggle("full");bFs.textContent=on?"Exit full screen":"Full screen";bFs.classList.toggle("on",on);rs();};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&app.classList.contains("full"))bFs.click();});
+new ResizeObserver(rs).observe(canvas);rs();home();doEx();doSo();setCut("off");
+let last=performance.now();
+(function L(now){const dt=Math.min((now-last)/1000,.05);last=now;
+ if(heat){const e=+ex.value;for(const m of dots){const u=m.userData;u.t=(u.t+dt*.05)%1;const p=at(u.P,u.t);const s=u.P.side;
+   const out=Math.abs(p.x)>Math.abs(s*80)?1.4*e*s:0;m.position.set(p.x+out,p.y,p.z+(Math.abs(p.x)<120&&p.z>300?1.6*e:0));}
+  for(const m of rays){const u=m.userData;u.t=(u.t+dt*.5)%1;m.position.set(u.s*(30+u.t*90),u.y-1.6*e,u.z);m.scale.set(1,1-u.t*.6,1);}}
+ controls.update();renderer.render(scene,camera);requestAnimationFrame(L);})(last);
+})();
+</script></body></html>
