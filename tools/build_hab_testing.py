@@ -13,7 +13,8 @@ and the copy is checked for em dashes.
 Pages chosen by Aditya on 2026-11-24: HAB-2, HAB-1 build pages, CAD viewers, ground station, and the
 full HAB-1 flight page (private flight data, allowed behind the PIN only). Not included: the
 fundraise deck, the DRDO and ISRO briefs, the restricted-area map. Added 2026-11-30 (Aditya): the
-compute probe P1 3D model (spb-launch/cad/viewer), all three builds.
+compute probe P1 3D model (spb-launch/cad/viewer), all three builds; and (Aditya, 2026-11-30) the Red
+Balloon meeting note (spb-launch/red-balloon-note.html, built from docs/18).
 """
 import html
 import os
@@ -32,6 +33,10 @@ MANIFEST = [
         ("index.html", "Compute probe P1, Hyderabad build",
          "Two Jetson AGX Thor T5000 in a 1 atm vessel, Galden loops, the radiator fin behind, a 2.02 m2 array at 45 deg on a "
          "rotator. Every part with size and mass, the heat path, section cuts. Revision 4.")]),
+    ("Stratospheric compute: probe P1", "red-balloon-note", "spb-launch/red-balloon-note.html", [
+        ("index.html", "Red Balloon Aerospace meeting: final note",
+         "One page for the 30 November meeting: what to leave with, a prep checklist, our numbers card, talk track, "
+         "the answers we need with red flags, what not to agree to.")]),
     ("HAB-2: second flight", "hab-2-probe", "hab-2/cad/viewer", [
         ("index.html", "HAB-2 probe: radiators and heat path",
          "3D layout of the payload: Orin Nano, copper spreader, paraffin, eight heat pipes, four white radiator panels, 4S2P pack. Show the heat path, section cuts.")]),
@@ -155,7 +160,7 @@ def check_links(slug, page, text):
         if not path:
             continue
         url = path if path.startswith("/") else f"/hab-testing/{slug}/{path}"
-        if url != CONFIG_JS and not resolves(url):
+        if url not in (CONFIG_JS, "/hab-testing") and not resolves(url):     # the index is written last, here
             bad.append(f"{slug}/{page}: {ref}")
     return bad
 

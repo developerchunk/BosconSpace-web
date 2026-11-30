@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en"><head>
+<base href="/hab-testing/red-balloon-note/">
+<meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><title>Red Balloon Meeting Note</title>
+<link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0b;--fg:#f3f3f1;--dim:rgba(243,243,241,.66);--mute:rgba(243,243,241,.4);--rule:rgba(243,243,241,.14);
+--card:rgba(243,243,241,.04);--acc:#e8b36a}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--fg);
+font:16px/1.6 Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:860px;margin:0 auto;padding:40px 16px 72px}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:28px;flex-wrap:wrap}
+.top a,.top button{color:var(--dim);font:14px/1 Inter,sans-serif;border:1px solid var(--rule);border-radius:999px;
+padding:7px 14px;background:transparent;cursor:pointer;text-decoration:none}
+.top a:hover,.top button:hover{color:var(--fg);border-color:var(--fg)}
+h1{font:500 clamp(26px,4.6vw,38px)/1.15 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 14px}
+h2{font:500 20px/1.3 "Inter Tight",Inter,sans-serif;margin:40px 0 12px;padding-top:18px;border-top:1px solid var(--rule)}
+p,li{color:var(--fg)}p{margin:10px 0}
+ul,ol{padding-left:22px;margin:8px 0}li{margin:5px 0}li::marker{color:var(--mute)}
+strong{color:#fff;font-weight:600}
+code{font:13px/1 ui-monospace,Menlo,monospace;background:var(--card);border:1px solid var(--rule);border-radius:5px;padding:1px 5px}
+.tbl{overflow-x:auto;margin:12px 0;border:1px solid var(--rule);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--rule)}
+th{color:var(--mute);font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;background:var(--card)}
+tr:last-child td{border-bottom:0}
+li.task{list-style:none;margin-left:-22px}
+li.task input{width:16px;height:16px;margin:0 8px 0 0;vertical-align:-2px;accent-color:var(--acc)}
+.foot{color:var(--mute);font-size:13px;margin-top:48px;border-top:1px solid var(--rule);padding-top:14px}
+@media print{
+ :root{--bg:#fff;--fg:#111;--dim:#333;--mute:#666;--rule:#ccc;--card:#f4f4f4}
+ strong{color:#000}.top{display:none}.wrap{padding:0;max-width:none}body{font-size:11pt}
+ h2{break-after:avoid}.tbl,tr{break-inside:avoid}
+}
+</style></head><body><div class="wrap">
+<div class="top"><a href="/hab-testing">All HAB testing pages</a><button onclick="window.print()">Print</button></div>
+<h1>18: Final note for the Red Balloon Aerospace meeting, 30 November 2026</h1>
+<p>The one page to take into the room. The full brief, with sources, is <code>docs/13</code>. Every figure about
+us is the probe's revision 5 (<code>docs/14</code>) or the HAB-1 flight report.</p>
+<h2>1. What we leave with</h2>
+<ol>
+<li><strong>Facts.</strong> Ask for:<ul>
+<li>what VISTA's "up to 50 kg" includes;</li>
+<li>SANA's real float altitude, duration and telemetry;</li>
+<li>who holds and files the approvals.</li>
+</ul>
+</li>
+<li><strong>A route for probe P1:</strong> VISTA, a zero pressure balloon of theirs, or a clear "not with them".</li>
+<li><strong>A pathfinder seat on Mission AURA</strong> (December 2026 to February 2027) for a small payload of ours.</li>
+<li><strong>Nothing signed.</strong> No exclusivity, no money, no data or IP terms in the room.</li>
+</ol>
+<h2>2. Before you walk in (check off)</h2>
+<ul>
+<li class="task"><input type="checkbox"> <strong>Laptop with the probe page running.</strong> Run <code>spb-probe-viewer</code> on port 8075 locally, and test it
+    offline. Open the three builds: Hyderabad, Esrange (<code>?v=e</code>) and P1-B (<code>?v=b</code>).</li>
+<li class="task"><input type="checkbox"> <strong>The same page on the site</strong>, at boscon.space/hab-testing/spb-probe-p1 behind the PIN, as a
+    backup. This note is there too, at /hab-testing/red-balloon-note.</li>
+<li class="task"><input type="checkbox"> <strong>HAB-1 figures on one card:</strong> burst 19,624.8 m (GPS), 124.7 min, landed 62.7 km NE at
+    09:11:45Z, recovered, 1 Hz logs with 0 bad lines.</li>
+<li class="task"><input type="checkbox"> <strong>The P1 numbers card</strong> (§3), printed or on a phone.</li>
+<li class="task"><input type="checkbox"> <strong>Questions §5 printed, with space to write.</strong> One person asks, one person writes.</li>
+<li class="task"><input type="checkbox"> <strong>Agree beforehand who says no</strong> to anything that sounds like a commitment.</li>
+<li class="task"><input type="checkbox"> <strong>A mutual NDA ready to offer</strong>, if they want to see design files. Don't send files without one.</li>
+</ul>
+<h2>3. Our numbers card (what they will ask us)</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th></th>
+<th>P1, revision 5 (Hyderabad build)</th>
+<th>Pathfinder for AURA</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mass</td>
+<td><strong>37.6 kg gondola; 45.1 kg with our flight train</strong> (parachute 2.5 kg, safety box 1.4 kg, rotator 3.0 kg assumed, cutters)</td>
+<td>3 to 8 kg, to define</td>
+</tr>
+<tr>
+<td>Size</td>
+<td>gondola 2,200 × 2,523 × 1,166 mm (array in front, radiator fin behind); <strong>2.72 m</strong> from the pad's foot to the cutters</td>
+<td>small</td>
+</tr>
+<tr>
+<td>Structure</td>
+<td>aluminium frame, X-braced (revision 5); every member checked at 12.4 g vertical, 6.2 g at 45° and sideways, and landing (<code>docs/19</code>); joints not yet designed</td>
+<td>n/a</td>
+</tr>
+<tr>
+<td>Power</td>
+<td>self-powered: 2.02 m² array, 606 W rated, on a rotator; 13S7P pack, 1,474 Wh</td>
+<td>own battery</td>
+</tr>
+<tr>
+<td>Compute</td>
+<td>two Jetson AGX Thor T5000, <strong>337.5 W</strong> from the bus</td>
+<td>one board, or none</td>
+</tr>
+<tr>
+<td>Heat</td>
+<td><strong>345 W</strong> through one 0.851 m² white fin, kept edge-on to the sun by the rotator</td>
+<td>none special</td>
+</tr>
+<tr>
+<td>Radio</td>
+<td>our 868 MHz telemetry (licence-exempt 865 to 867 MHz) and a backup tracker; transponder</td>
+<td>same</td>
+</tr>
+<tr>
+<td>What we need from them</td>
+<td><strong>lift, termination, recovery, approvals</strong>; the gondola must be <strong>free to turn</strong> under their balloon (our rotator reacts against the flight train)</td>
+<td>lift and a seat</td>
+</tr>
+<tr>
+<td>Hazards</td>
+<td>1.47 kWh lithium pack and about 340 W of electronics under hydrogen</td>
+<td>small pack</td>
+</tr>
+<tr>
+<td>Value aboard</td>
+<td>about <strong>Rs 11 lakh</strong> of compute: recovery is essential</td>
+<td>modest</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>What each kind of flight gives us</strong>, as full-compute hours on sunlight (<code>docs/16</code>, computed):</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Flight</th>
+<th>Full compute</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TIFR zero pressure, one day</td>
+<td><strong>8 h</strong>, 2.7 kWh</td>
+</tr>
+<tr>
+<td>A multi-day float from India in the TIFR season</td>
+<td><strong>8.6 to 9.9 h a day</strong>, compute paused through 11 to 12 h nights</td>
+</tr>
+<tr>
+<td>Esrange in polar summer</td>
+<td><strong>96 to 168 h</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>So a VISTA float of 3 days is worth about three TIFR flights of compute, if VISTA can lift us.</p>
+<h2>4. What to say (talk track)</h2>
+<ul>
+<li><strong>Who we are:</strong> "We flew HAB-1 on 31 October from Solapur under a DGCA application and an AAI NOTAM:
+    19.6 km, recovered, full logs."</li>
+<li><strong>What we want to do:</strong> "Our goal is AI compute in the stratosphere: two NVIDIA Thor nodes, on
+    sunlight, training and serving a model, with radiation measured alongside."</li>
+<li><strong>What we need:</strong> "For that we need lift, termination, recovery and approvals. We bring the payload,
+    its power, its cooling and its telemetry."</li>
+<li><strong>The partnership angle:</strong> "Your DIVE inference service and our compute payload look like the same
+    idea from two ends."</li>
+<li><strong>Say plainly, before they ask:</strong><ul>
+<li>HAB-1 burst at 19.6 km against a predicted 30 km, cause not established;</li>
+<li>P1 is designed, <strong>not built or tested</strong>;</li>
+<li>the rotator and several masses are assumptions.</li>
+</ul>
+</li>
+</ul>
+<h2>5. The answers we must get (and what a bad answer looks like)</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Ask</th>
+<th>Good answer</th>
+<th>Red flag</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What does "up to 50 kg" include? Payload mass at 20, 25 and 30 km?</td>
+<td>A payload number at an altitude, in writing</td>
+<td>"Depends", with no table; or it includes the envelope (then P1 at 45.1 kg does not fit)</td>
+</tr>
+<tr>
+<td>SANA: float altitude, duration, landing, recovery</td>
+<td>Telemetry file or plot</td>
+<td>Only the 12.2 km already published</td>
+</tr>
+<tr>
+<td>Longest float they have <strong>demonstrated</strong>, not designed for</td>
+<td>A flight with data</td>
+<td>Design claims only ("weeks", "100 days")</td>
+</tr>
+<tr>
+<td>Can a payload turn freely under VISTA? Their attachment and envelope?</td>
+<td>Yes, with a swivel or a fixed point we can react against</td>
+<td>No rotation allowed (then the array and the fin cannot be pointed)</td>
+</tr>
+<tr>
+<td>Termination: who, how many systems, landing zone, recovery record, landing speed</td>
+<td>Two independent systems; recovery stats</td>
+<td>One system, or "we follow the balloon"</td>
+</tr>
+<tr>
+<td>Approvals: who files DGCA, the AAI NOTAM and IAF coordination for a customer? Their frequencies?</td>
+<td>They file, with documents to show</td>
+<td>"Experimental frequencies", no WPC authority</td>
+</tr>
+<tr>
+<td>Hydrogen with lithium and hundreds of watts: their rules</td>
+<td>A written safety case</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Price, deposit, refund on failure, insurance, liability, data and IP</td>
+<td>A written quote and terms</td>
+<td>Exclusivity, or IP claims on our data</td>
+</tr>
+<tr>
+<td>AURA: dates, sites, seat mass, integration deadline</td>
+<td>Dates and a seat spec</td>
+<td>Undated</td>
+</tr>
+<tr>
+<td>Do they fly zero pressure balloons? Could they lift 45 kg to 30 km?</td>
+<td>Yes, or a partner who does</td>
+<td>No</td>
+</tr>
+<tr>
+<td>DIVE: what is it; do they want a compute partner?</td>
+<td>Interest, and a next call</td>
+<td>n/a</td>
+</tr>
+</tbody>
+</table></div>
+<h2>6. Do not agree to</h2>
+<ul>
+<li>exclusivity of any kind;</li>
+<li>payment or deposit before a written quote and terms;</li>
+<li>sharing design files, flight software or models without an NDA;</li>
+<li>any use of our name or data in their publicity without written approval.</li>
+</ul>
+<h2>7. Close with three next steps</h2>
+<ol>
+<li><strong>SANA data:</strong> they send the SANA altitude-time telemetry.</li>
+<li><strong>Payload interface document:</strong> they send a written one for VISTA (mass at altitude, attachment,
+    rotation, envelope, power and data).</li>
+<li><strong>Pathfinder seat:</strong> if offered, we define the payload within a week of the meeting to fit the
+    AURA dates.</li>
+</ol>
+<h2>8. After the meeting</h2>
+<ul>
+<li>Write their answers under each question in <code>docs/13</code> §4.</li>
+<li>Then update <code>docs/07</code> (D1 vehicle, D12 showcase flight) and <code>docs/06</code> (prices).</li>
+</ul>
+<div class="foot">From spb-launch/docs/18-red-balloon-final-note.md, built by spb-launch/tools/build_note_page.py.
+Internal to Boscon Space: please do not share.</div>
+</div></body></html>

@@ -84,6 +84,7 @@ main{position:relative;background:var(--canvas);min-height:0}canvas{display:bloc
 <li id="cgcheck"></li>
 <li><span id="linecheck"></span> (60° recommended, CSBF minimum 30°); one line alone carries the gondola at 12.4 g × 1.15 × 2.0 (12.8 kN against an assumed 15 kN line).</li>
 <li id="padcheck"></li>
+<li>Structure (check 12): every frame, brace, boom, spar, stiffener and strut member keeps a margin of 0 or more on yield (×1.25), ultimate (×1.4) and buckling in seven load cases: 12.4 g vertical, 6.2 g at 45° three ways, 6.2 g sideways two ways, and landing. Lowest: fin booms sideways, +0.09. With 1.0 mm walls it fails: the break test.</li>
 <li id="radcheck"></li>
 <li id="deadcheck"></li>
 </ul>
@@ -93,7 +94,8 @@ main{position:relative;background:var(--canvas);min-height:0}canvas{display:bloc
 <li><b>Flight train, top down:</b> termination fitting with two independent cutters, parachute (about 5.7 m), a parachute release that fires only after landing, the <b>flight-safety box</b> with its own battery, transponder, backup tracker and GPS, then the rotator and the four lines. Flight safety is kept apart from the science system, as on CSBF and CNES flights.</li>
 <li><b>No backup array (revision 3, <code>docs/16</code>):</b> CSBF flies an unpointed array as well as a rotator. Here, with the rotator dead, the main panel still turns with the gondola and averages far more than the 40 W the avionics need, so the backup array was removed.</li>
 <li><b>Crush pad:</b> an inverted pyramid of paper honeycomb (CSBF practice). A full slab of foam would stop the gondola in about 2 cm at tens of g.</li>
-<li><b>Joints:</b> bolted with gusset plates, no welds in the load path (welding 6061-T6 drops it from 32 to 12 ksi). Not modelled in detail.</li>
+<li><b>Braces (revision 5):</b> each side face has an X brace in each of two bays, 12 × 1 mm aluminium tube, the two diagonals in planes 13 mm apart and bolted through a spacer where they cross. Without them the open frame failed the sideways load cases (margin −0.33 at 6.2 g); with them and the larger array stiffeners and struts every member passes (check 12, <code>cad/stress_probe.py</code>). The lowest margin left is the fin booms sideways, +0.09.</li>
+<li><b>Joints:</b> bolted with gusset plates, no welds in the load path (welding 6061-T6 drops it from 32 to 12 ksi). Not modelled in detail, and not yet checked: the stress check takes them as rigid.</li>
 <li><b>Balance:</b> the array in front and the radiator fin behind balance each other; the pack sits a little toward the fin side; the apex sits over the centre of gravity.</li>
 </ul>
 </aside>
@@ -134,7 +136,7 @@ document.getElementById("v_"+VAR).querySelector("button").classList.add("on");
 document.getElementById("title").textContent=solar?(esr?"Compute probe P1, set for Esrange":"Compute probe P1, set for Hyderabad"):"Compute probe P1-B (battery only, comparison)";
 document.title=solar?(esr?"Compute Probe P1 Esrange":"Compute Probe P1"):"Compute Probe P1-B";
 document.getElementById("sub").innerHTML=(solar
- ?"The next compute flight's payload: two NVIDIA Jetson AGX Thor T5000 nodes in a small sealed vessel at about 1 atm, cooled through the lid into two pumped Galden loops and one white radiator fin behind the gondola. <b>Solar is compulsory</b> (Aditya, 29 Nov 2026): a "+A.area.toFixed(2)+" m² array on a rotator powers the compute at float; a "+M.pack+" pack covers ascent, descent and reserve. <b>Revision 3</b> (<code>docs/16</code>): the rotator stays, the array tilt is set per campaign, no backup array. <b>Revision 4</b> (<code>docs/17</code>): the radiator is one fin on the side away from the sun, so both its faces see space. "
+ ?"The next compute flight's payload: two NVIDIA Jetson AGX Thor T5000 nodes in a small sealed vessel at about 1 atm, cooled through the lid into two pumped Galden loops and one white radiator fin behind the gondola. <b>Solar is compulsory</b> (Aditya, 29 Nov 2026): a "+A.area.toFixed(2)+" m² array on a rotator powers the compute at float; a "+M.pack+" pack covers ascent, descent and reserve. <b>Revision 3</b> (<code>docs/16</code>): the rotator stays, the array tilt is set per campaign, no backup array. <b>Revision 4</b> (<code>docs/17</code>): the radiator is one fin on the side away from the sun, so both its faces see space. <b>Revision 5</b> (<code>docs/19</code>): X braces on the frame's four side faces and larger array stiffeners and struts, after a stress check found the open frame failed sideways. "
    +(esr?"<b>Esrange, polar summer:</b> the sun never sets at float, so the compute can run for the whole 4 to 7 days. The array stands at 15° on a raised spar, and the flight-safety box carries its own cells."
         :"<b>Hyderabad, TIFR season:</b> about 8 h at float in daylight; the array at 45°.")
  :"The battery-only build, kept for comparison: the same compute, vessel, rotator and radiator fin, with a "+M.pack+" pack for 8 h and no array. It keeps the rotator because without pointing no radiator layout avoids sun on a face (<code>docs/17</code>).")
