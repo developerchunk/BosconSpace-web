@@ -1,3 +1,6 @@
 # not deployed: build and test tools
 tools/
 .env.local
+# taken down from public, kept in the repo
+jetbrains/
+kotlin/
