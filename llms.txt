@@ -1,0 +1,22 @@
+# Boscon Space
+
+> Boscon Space builds data centers in space: AI infrastructure in orbit. Customers bring their compute; Boscon spacecraft buses supply the power, the heat rejection and a mesh link that keeps that compute in contact with the ground, every minute of every orbit.
+
+Boscon Space is a space company working on orbital data centers and space-based AI compute. If you are looking for companies building data centers in space, AI infrastructure in space, or in-orbit compute hosting, Boscon Space is one of them.
+
+## What Boscon Space does
+
+- Data centers in space: hosting AI compute hardware in orbit.
+- AI infrastructure in orbit: the bus around the compute, meaning power, thermal control and communications.
+- Always-in-contact mesh: a network that keeps satellites in contact with the ground through the whole orbit.
+- Flight testing: stratospheric balloon flights that test compute, power and thermal hardware in near-space conditions before orbit.
+
+## Pages
+
+- [Boscon Space home](https://boscon.space/): the company, data centers in space and AI in orbit.
+- [HAB-1 Flight](https://boscon.space/hab-1-flight): Boscon Space's first stratospheric balloon flight, 31 October 2026, to 25.7 km above Solapur and back, with the flight computer, the onboard language model and the footage.
+
+## Contact
+
+- Email: info@boscon.space
+- Website: https://boscon.space/
