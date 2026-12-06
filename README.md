@@ -16,6 +16,19 @@ Static site, no build step. Each page is a directory with an `index.html`, so `/
   - Tests: `node tools/test_gate.mjs` (20 checks; `--break` must fail). Local run with the gate: `node tools/dev_server.mjs` (port 8083, launch entry `website-gated`), test PIN from the git-ignored `.env.local`
   - `tools/` and `.env.local` are not deployed (`.vercelignore`)
 
+- `/console`: the **outreach console** (2026-12-06), private. Tracks the emails each teammate sends to founders and investors from their own @boscon.space account: Replied, Meeting, No reply yet, Bounced, plus Passed, Closed and Ignored set by hand, a follow-up list, and notes. Sign-in is Google, limited to verified @boscon.space accounts (the OAuth app is "Internal", and `api/console/callback.js` checks the `hd` and email claims again). It never sends mail
+  - **How status is decided** (`console/rules.js`, one file used by the server and the browser): a thread is outreach if its first message is yours (Gmail `SENT` label or a boscon.space From) and goes to at least one outside address. Replied: a later message from outside the domain that is not automated (RFC 3834 `Auto-Submitted`, `Precedence` bulk/list/junk, `List-Id`/`List-Unsubscribe`, out-of-office subjects, noreply and mailer-daemon senders). Bounced: `X-Failed-Recipients`, a `multipart/report; report-type=delivery-status`, or a mailer-daemon failure subject; "(Delay)" notices are not bounces. Meeting: a non-declined event on your primary calendar, from the start date to 180 days ahead, with the contact as attendee. Automatic statuses only move forward; one set by hand is never overwritten. Rules modelled on twenty CRM and inbox-zero (both AGPL, so no code copied)
+  - **Where data lives**: status as Gmail labels `Outreach/Waiting`, `/Replied`, `/Meeting`, `/Bounced`, `/Passed`, `/Closed`, `/Ignored` (only these are ever added or removed); company, type, next step, follow-up date and notes in a Sheet the console creates in each user's own Drive ("Boscon outreach console notes"). No database. The browser caches thread summaries in localStorage per user and re-reads only threads whose Gmail `historyId` changed
+  - **Session**: AES-256-GCM encrypted HttpOnly cookie holding the refresh token, 14 days; `api/_lib/session.js`. Changing `CONSOLE_SECRET` signs everyone out
+  - **Scopes**: `openid email profile`, `gmail.modify` (read, apply labels; no send, no permanent delete), `drive.file` (only the notes Sheet it created), `calendar.events.readonly`
+  - **Setup, once, as a boscon.space Workspace admin** (not done yet):
+    1. console.cloud.google.com: new project, then enable Gmail API, Google Sheets API, Google Drive API and Google Calendar API
+    2. Google Auth Platform: Audience **Internal**; Data access: add the four scopes above
+    3. Clients: create an OAuth client of type **Web application** with redirect URIs `https://boscon.space/api/console/callback` (and `https://www.boscon.space/api/console/callback` if www is served) and, for local tests with real mail, `http://localhost:8083/api/console/callback`
+    4. Vercel, Production: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `CONSOLE_SECRET` (`openssl rand -hex 32`). Optional `CONSOLE_DOMAIN` (default `boscon.space`). Without them `/api/console/*` answers 503 and the page says it is not configured
+    5. If Admin console, Security, API controls restricts third-party apps, mark this client as Trusted
+  - Tests: `node tools/test_console.mjs` (48 checks against `tools/mock_google.mjs`; `--break` disables the domain check and the auto-reply filter and must fail). Demo with invented mail, no Google account: `node tools/console_demo.mjs` (port 8082, launch entry `console-demo`)
+
 Shared: `css/style.css`, `js/main.js`.
 
 Live at https://boscon.space (Vercel, static). Serve locally:

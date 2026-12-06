@@ -10,7 +10,7 @@ EM = "—"
 HERE = pathlib.Path(__file__).resolve().parent
 SITE = HERE.parent
 REPO = SITE.parent
-TEXT = {".html", ".css", ".js", ".md", ".py", ".json", ".txt", ".svg"}
+TEXT = {".html", ".css", ".js", ".mjs", ".md", ".py", ".json", ".txt", ".svg"}
 SKIP = {".git", "node_modules"}
 
 roots = [SITE, REPO / "jetbrains-page", REPO / "hab-2"]
