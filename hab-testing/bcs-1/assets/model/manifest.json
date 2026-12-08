@@ -20,23 +20,23 @@
   ],
   "deployed": [
    0.02,
-   -0.0218,
+   -0.0219,
    0.0191
   ]
  },
  "mass_properties": {
   "stowed": {
-   "mass": "79.6 kg (design.json TOTAL with 25 % growth margin; CAD parts alone 58.5 kg)",
+   "mass": "79.7 kg (design.json TOTAL with 25 % growth margin; CAD parts alone 58.6 kg)",
    "CG": "(+0.002, -0.029, +0.019) m, CAD axes, origin at the bus centre",
-   "inertia about CG": "Ixx 4.39, Iyy 4.84, Izz 3.57 kg m2",
-   "first mode": "not computed for v0.5 (two five-panel stacks on the 0.4 m bus are outside catalogue data and the v0.3 FE value does not apply); requirement above 40 Hz",
+   "inertia about CG": "Ixx 4.39, Iyy 4.85, Izz 3.57 kg m2",
+   "first mode": "13.77 Hz (CalculiX; NASTRAN-95 14.02, MYSTRAN 13.90) [C]: a local mode of a stowed wing stack on its hold-downs (effective mass below 1 g), below the 40 Hz [P] the Rideshare guide asks of all modes; open (docs/structure-study.md 12.11). First mode with at least 5 % effective mass: x 46.0, y 54.7, z 150.4 Hz [C] (three-solver FE, data/fe_three_solvers_v05b_fix.json)",
    "CG above interface": "319 mm"
   },
   "deployed": {
-   "mass": "79.6 kg (design.json TOTAL with 25 % growth margin; CAD parts alone 58.5 kg)",
+   "mass": "79.7 kg (design.json TOTAL with 25 % growth margin; CAD parts alone 58.6 kg)",
    "CG": "(+0.020, -0.022, +0.019) m, CAD axes, origin at the bus centre",
-   "inertia about CG": "Ixx 10.03, Iyy 55.48, Izz 59.85 kg m2",
-   "first mode": "0.62 Hz first deployed hinge-axis mode (rigid panels, latched hinges at 6 N m/deg [A]; MuJoCo study, data/v05_deployment.json); then 1.63, 3.59, 3.76 Hz"
+   "inertia about CG": "Ixx 10.03, Iyy 55.49, Izz 59.86 kg m2",
+   "first mode": "0.60 Hz first deployed hinge-axis mode at the current mass (rigid panels, latched hinges at 6 N m/deg [A]; MuJoCo, data/v05_deploy_current.json; the published study's lighter model gives 0.62 Hz); then 1.09, 2.57, 3.61 Hz. The fin alone at the lowest latch stiffness, 0.56 N m/deg [P]: 0.455 Hz against a 0.5 Hz floor [A], so its latches need at least 0.69 N m/deg [C]"
   }
  },
  "parts": {
@@ -56,17 +56,17 @@
    "budget item": "Primary structure (honeycomb panels)"
   },
   "bus_panel_ym": {
-   "mass": "0.952 kg (CAD volume x density)",
+   "mass": "0.951 kg (CAD volume x density)",
    "material": "Al skins 0.5 mm (2800 kg/m3 [A]) + 25.4 mm 5056 honeycomb (49.7 kg/m3 [C]) + 2 x 0.1 mm adhesive",
    "budget item": "Primary structure (honeycomb panels)"
   },
   "bus_panel_xp": {
-   "mass": "0.827 kg (CAD volume x density)",
+   "mass": "0.826 kg (CAD volume x density)",
    "material": "Al skins 0.5 mm (2800 kg/m3 [A]) + 25.4 mm 5056 honeycomb (49.7 kg/m3 [C]) + 2 x 0.1 mm adhesive",
    "budget item": "Primary structure (honeycomb panels)"
   },
   "bus_panel_xm": {
-   "mass": "0.827 kg (CAD volume x density)",
+   "mass": "0.826 kg (CAD volume x density)",
    "material": "Al skins 0.5 mm (2800 kg/m3 [A]) + 25.4 mm 5056 honeycomb (49.7 kg/m3 [C]) + 2 x 0.1 mm adhesive",
    "budget item": "Primary structure (honeycomb panels)"
   },
@@ -560,6 +560,11 @@
    "material": "mechanism, budget mass [P/A]",
    "budget item": "Array mechanisms"
   },
+  "mech_wp_hardpoint": {
+   "mass": "0.028 kg (CAD volume x density)",
+   "material": "Al 7075 bushing (2810 kg/m3 [A]) potted in epoxy (1400 kg/m3 [A])",
+   "budget item": "Array mechanisms"
+  },
   "mech_wp_cup": {
    "mass": "0.460 kg (budget [A])",
    "material": "mechanism, budget mass [P/A]",
@@ -625,6 +630,11 @@
    "material": "mechanism, budget mass [P/A]",
    "budget item": "Array mechanisms"
   },
+  "mech_wm_hardpoint": {
+   "mass": "0.028 kg (CAD volume x density)",
+   "material": "Al 7075 bushing (2810 kg/m3 [A]) potted in epoxy (1400 kg/m3 [A])",
+   "budget item": "Array mechanisms"
+  },
   "mech_wm_cup": {
    "mass": "0.460 kg (budget [A])",
    "material": "mechanism, budget mass [P/A]",
@@ -668,6 +678,11 @@
   "mech_rad_holddown": {
    "mass": "0.070 kg ([P] EBAD NEA 9100 70 g)",
    "material": "mechanism, budget mass [P/A]",
+   "budget item": "Radiator mechanism"
+  },
+  "mech_rad_hardpoint": {
+   "mass": "0.030 kg (CAD volume x density)",
+   "material": "Al 7075 bushing (2810 kg/m3 [A]) potted in epoxy (1400 kg/m3 [A])",
    "budget item": "Radiator mechanism"
   },
   "mech_rad_cup": {

@@ -98,7 +98,7 @@ export async function mount(root, ctx) {
         el('a', { href: '/hab-testing/bcs-1/docs/BCS-1-drawing-set.pdf', target: '_blank', rel: 'noopener' }, 'Drawing set'), ' (PDF)'))),
     el('div', { class: 'callout warn' }, el('b', {}, 'Design status. '), `${m.version} baseline: ${n(d.h_km, 0)} km Sun-synchronous rideshare `, tag('A'),
       `, worst-case local time ${hm(d.ltan_h)} `, tag('A'), `, ${rec.name} thruster, SLEE-V attitude, A1 two-wing array, a ${d.radiator_leaves || 2}-leaf radiator fin (${d.sizing.radiator_option || 'A1'}) and the vault braces (${VS ? VS.chosen : 'none'}). v0.3 is kept beside it for comparison. `,
-      `The 3D models in Spacecraft, Build and Orbit and link and the hidden-line drawings are the final v0.5 A1 CAD (${Object.keys(D.manifest.parts || {}).length} parts). The white paper and the technical report predate the three-leaf fin and the braces; the A3 sheet set in Drawings is being redrawn for them.`),
+      `The 3D models in Spacecraft, Build and Orbit and link and the hidden-line drawings are the final v0.5 A1 CAD (${Object.keys(D.manifest.parts || {}).length} parts, the hold-down hard points included). The white paper, the technical report and the A3 drawing set are at this design point.`),
     el('p', { class: 'lede' },
       `BCS-1 is a concept for a small satellite that carries one ${d.gpu} GPU, capped at ${n(d.gpu_cap_w, 0)} W `, tag('A'),
       `, on a ${n(d.h_km, 0)} km Sun-synchronous rideshare whose local time it cannot choose. Its total mass is ${n(d.mass_total_kg, 2)} kg `, tag('C'),
@@ -301,7 +301,7 @@ export async function mount(root, ctx) {
     compute: 'GPU power-cap control, the data path from prompt to token, radiation dose and single events.',
     compact: 'Stowed volume and bulk density against flown and published satellites; the v0.5 Half-plate fit and the v0.3 fold.',
     reentry: 'Thruster, station keeping, re-entry with and without propulsion, demise and the casualty expectation against the limit.',
-    drawings: `The ${(D.sheets || []).length}-sheet A3 drawing set (being redrawn for the three-leaf fin and the vault braces) and the hidden-line viewer of the v0.5 CAD, with links into the other views.`,
+    drawings: `The ${(D.sheets || []).length}-sheet A3 drawing set (three-leaf fin, vault braces, hold-down hard points) and the hidden-line viewer of the v0.5 CAD, with links into the other views.`,
     tools: 'The study\'s tools against public reference tools: CalculiX against NASTRAN-95 and MYSTRAN, Orekit against GMAT, Basilisk against NASA 42, the thermal models against an open solver.',
     evidence: 'v0.5 and earlier check scripts with deliberate errors, tools run, claims, open items and every study figure.',
   };
