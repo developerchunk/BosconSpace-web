@@ -136,6 +136,19 @@
   {
    "item": 11,
    "part_ids": [
+    "mech_wm_hardpoint"
+   ],
+   "name": "mech wm hardpoint",
+   "material": "Al 7075 bushing (2810 kg/m3 [A]) potted in epoxy (1400 kg/m3 [A])",
+   "quantity": 1,
+   "mass_each_kg": 0.028,
+   "mass_kg": 0.028,
+   "budget_row": "Array mechanisms",
+   "basis": "CAD volume x density"
+  },
+  {
+   "item": 12,
+   "part_ids": [
     "mech_wm_hinge_1",
     "mech_wm_hinge_2",
     "mech_wm_hinge_3",
@@ -150,7 +163,7 @@
    "basis": "budget [A]"
   },
   {
-   "item": 12,
+   "item": 13,
    "part_ids": [
     "mech_wm_holddown"
    ],
@@ -163,7 +176,7 @@
    "basis": "[P] EBAD NEA 9102G 130 g"
   },
   {
-   "item": 13,
+   "item": 14,
    "part_ids": [
     "mech_wm_root_bracket"
    ],
@@ -176,7 +189,7 @@
    "basis": "budget [A]"
   },
   {
-   "item": 14,
+   "item": 15,
    "part_ids": [
     "mech_wm_root_knuckles"
    ],
@@ -189,7 +202,7 @@
    "basis": "budget [A]"
   },
   {
-   "item": 15,
+   "item": 16,
    "part_ids": [
     "mech_wp_cup"
    ],
@@ -202,7 +215,20 @@
    "basis": "budget [A]"
   },
   {
-   "item": 16,
+   "item": 17,
+   "part_ids": [
+    "mech_wp_hardpoint"
+   ],
+   "name": "mech wp hardpoint",
+   "material": "Al 7075 bushing (2810 kg/m3 [A]) potted in epoxy (1400 kg/m3 [A])",
+   "quantity": 1,
+   "mass_each_kg": 0.028,
+   "mass_kg": 0.028,
+   "budget_row": "Array mechanisms",
+   "basis": "CAD volume x density"
+  },
+  {
+   "item": 18,
    "part_ids": [
     "mech_wp_hinge_1",
     "mech_wp_hinge_2",
@@ -218,7 +244,7 @@
    "basis": "budget [A]"
   },
   {
-   "item": 17,
+   "item": 19,
    "part_ids": [
     "mech_wp_holddown"
    ],
@@ -231,7 +257,7 @@
    "basis": "[P] EBAD NEA 9102G 130 g"
   },
   {
-   "item": 18,
+   "item": 20,
    "part_ids": [
     "mech_wp_root_bracket"
    ],
@@ -244,7 +270,7 @@
    "basis": "budget [A]"
   },
   {
-   "item": 19,
+   "item": 21,
    "part_ids": [
     "mech_wp_root_knuckles"
    ],
@@ -257,7 +283,7 @@
    "basis": "budget [A]"
   },
   {
-   "item": 20,
+   "item": 22,
    "part_ids": [
     "battery"
    ],
@@ -270,7 +296,7 @@
    "basis": "budget point mass"
   },
   {
-   "item": 21,
+   "item": 23,
    "part_ids": [
     "mount_plate_battery"
    ],
@@ -283,7 +309,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 22,
+   "item": 24,
    "part_ids": [
     "mount_plate_comms_stack"
    ],
@@ -296,7 +322,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 23,
+   "item": 25,
    "part_ids": [
     "mount_plate_diplexer"
    ],
@@ -309,7 +335,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 24,
+   "item": 26,
    "part_ids": [
     "mount_plate_obc"
    ],
@@ -322,7 +348,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 25,
+   "item": 27,
    "part_ids": [
     "mount_plate_pcdu"
    ],
@@ -335,7 +361,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 26,
+   "item": 28,
    "part_ids": [
     "mount_plate_reaction_wheel_1",
     "mount_plate_reaction_wheel_2",
@@ -351,7 +377,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 27,
+   "item": 29,
    "part_ids": [
     "mount_plate_s_band_antenna_standoff"
    ],
@@ -364,7 +390,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 28,
+   "item": 30,
    "part_ids": [
     "mount_plate_x_band_antenna_standoff"
    ],
@@ -377,7 +403,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 29,
+   "item": 31,
    "part_ids": [
     "shear_web_ym"
    ],
@@ -390,7 +416,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 30,
+   "item": 32,
    "part_ids": [
     "shear_web_yp"
    ],
@@ -403,7 +429,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 31,
+   "item": 33,
    "part_ids": [
     "vault_foot_1",
     "vault_foot_2",
@@ -419,7 +445,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 32,
+   "item": 34,
    "part_ids": [
     "vault_foot_brace_1",
     "vault_foot_brace_2",
@@ -435,7 +461,7 @@
    "basis": "tube volume x density plus 2 x 8 g fittings [A]"
   },
   {
-   "item": 33,
+   "item": 35,
    "part_ids": [
     "vault_foot_rail_m"
    ],
@@ -448,7 +474,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 34,
+   "item": 36,
    "part_ids": [
     "vault_foot_rail_p"
    ],
@@ -461,7 +487,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 35,
+   "item": 37,
    "part_ids": [
     "comms_stack"
    ],
@@ -474,7 +500,7 @@
    "basis": "budget point mass"
   },
   {
-   "item": 36,
+   "item": 38,
    "part_ids": [
     "diplexer"
    ],
@@ -487,7 +513,7 @@
    "basis": "budget point mass"
   },
   {
-   "item": 37,
+   "item": 39,
    "part_ids": [
     "rf_switch_s"
    ],
@@ -500,7 +526,7 @@
    "basis": "budget point mass"
   },
   {
-   "item": 38,
+   "item": 40,
    "part_ids": [
     "rf_switch_x"
    ],
@@ -513,7 +539,7 @@
    "basis": "budget point mass"
   },
   {
-   "item": 39,
+   "item": 41,
    "part_ids": [
     "s_band_antenna"
    ],
@@ -526,7 +552,7 @@
    "basis": "budget point mass"
   },
   {
-   "item": 40,
+   "item": 42,
    "part_ids": [
     "s_band_antenna_mz"
    ],
@@ -539,7 +565,7 @@
    "basis": "budget point mass"
   },
   {
-   "item": 41,
+   "item": 43,
    "part_ids": [
     "x_band_antenna"
    ],
@@ -552,7 +578,7 @@
    "basis": "budget point mass"
   },
   {
-   "item": 42,
+   "item": 44,
    "part_ids": [
     "x_band_antenna_mz"
    ],
@@ -565,7 +591,7 @@
    "basis": "budget point mass"
   },
   {
-   "item": 43,
+   "item": 45,
    "part_ids": [
     "compute_chassis"
    ],
@@ -578,7 +604,7 @@
    "basis": "budget point mass"
   },
   {
-   "item": 44,
+   "item": 46,
    "part_ids": [
     "coolant_hose_fold1_hi"
    ],
@@ -591,7 +617,7 @@
    "basis": "hose estimate"
   },
   {
-   "item": 45,
+   "item": 47,
    "part_ids": [
     "coolant_hose_fold1_lo"
    ],
@@ -604,7 +630,7 @@
    "basis": "hose estimate"
   },
   {
-   "item": 46,
+   "item": 48,
    "part_ids": [
     "coolant_hose_fold2_hi"
    ],
@@ -617,7 +643,7 @@
    "basis": "hose estimate"
   },
   {
-   "item": 47,
+   "item": 49,
    "part_ids": [
     "coolant_hose_fold2_lo"
    ],
@@ -630,7 +656,7 @@
    "basis": "hose estimate"
   },
   {
-   "item": 48,
+   "item": 50,
    "part_ids": [
     "coolant_hose_root_hi"
    ],
@@ -643,7 +669,7 @@
    "basis": "hose estimate"
   },
   {
-   "item": 49,
+   "item": 51,
    "part_ids": [
     "coolant_hose_root_lo"
    ],
@@ -656,7 +682,7 @@
    "basis": "hose estimate"
   },
   {
-   "item": 50,
+   "item": 52,
    "part_ids": [
     "coolant_line_a"
    ],
@@ -669,7 +695,7 @@
    "basis": "budget point mass"
   },
   {
-   "item": 51,
+   "item": 53,
    "part_ids": [
     "coolant_line_b"
    ],
@@ -682,7 +708,7 @@
    "basis": "budget point mass"
   },
   {
-   "item": 52,
+   "item": 54,
    "part_ids": [
     "coolant_riser_a"
    ],
@@ -695,7 +721,7 @@
    "basis": "budget point mass"
   },
   {
-   "item": 53,
+   "item": 55,
    "part_ids": [
     "coolant_riser_b"
    ],
@@ -708,7 +734,7 @@
    "basis": "budget point mass"
   },
   {
-   "item": 54,
+   "item": 56,
    "part_ids": [
     "gpu_cold_plate"
    ],
@@ -721,7 +747,7 @@
    "basis": "budget point mass"
   },
   {
-   "item": 55,
+   "item": 57,
    "part_ids": [
     "gpu_card_h100_nvl"
    ],
@@ -734,7 +760,7 @@
    "basis": "budget point mass"
   },
   {
-   "item": 56,
+   "item": 58,
    "part_ids": [
     "host_board"
    ],
@@ -747,7 +773,7 @@
    "basis": "budget point mass"
   },
   {
-   "item": 57,
+   "item": 59,
    "part_ids": [
     "loop_conductance_switch"
    ],
@@ -760,7 +786,7 @@
    "basis": "budget point mass"
   },
   {
-   "item": 58,
+   "item": 60,
    "part_ids": [
     "obc"
    ],
@@ -773,7 +799,7 @@
    "basis": "budget point mass"
   },
   {
-   "item": 59,
+   "item": 61,
    "part_ids": [
     "pcdu"
    ],
@@ -786,46 +812,46 @@
    "basis": "budget point mass"
   },
   {
-   "item": 60,
+   "item": 62,
    "part_ids": [
     "bus_panel_xm"
    ],
    "name": "bus panel xm",
    "material": "Al skins 0.5 mm (2800 kg/m3 [A]) + 25.4 mm 5056 honeycomb (49.7 kg/m3 [C]) + 2 x 0.1 mm adhesive",
    "quantity": 1,
-   "mass_each_kg": 0.8269,
-   "mass_kg": 0.8269,
+   "mass_each_kg": 0.8256,
+   "mass_kg": 0.8256,
    "budget_row": "Primary structure (honeycomb panels)",
    "basis": "CAD volume x density"
   },
   {
-   "item": 61,
+   "item": 63,
    "part_ids": [
     "bus_panel_xp"
    ],
    "name": "bus panel xp",
    "material": "Al skins 0.5 mm (2800 kg/m3 [A]) + 25.4 mm 5056 honeycomb (49.7 kg/m3 [C]) + 2 x 0.1 mm adhesive",
    "quantity": 1,
-   "mass_each_kg": 0.8269,
-   "mass_kg": 0.8269,
+   "mass_each_kg": 0.8256,
+   "mass_kg": 0.8256,
    "budget_row": "Primary structure (honeycomb panels)",
    "basis": "CAD volume x density"
   },
   {
-   "item": 62,
+   "item": 64,
    "part_ids": [
     "bus_panel_ym"
    ],
    "name": "bus panel ym",
    "material": "Al skins 0.5 mm (2800 kg/m3 [A]) + 25.4 mm 5056 honeycomb (49.7 kg/m3 [C]) + 2 x 0.1 mm adhesive",
    "quantity": 1,
-   "mass_each_kg": 0.9525,
-   "mass_kg": 0.9525,
+   "mass_each_kg": 0.9512,
+   "mass_kg": 0.9512,
    "budget_row": "Primary structure (honeycomb panels)",
    "basis": "CAD volume x density"
   },
   {
-   "item": 63,
+   "item": 65,
    "part_ids": [
     "bus_panel_yp"
    ],
@@ -838,7 +864,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 64,
+   "item": 66,
    "part_ids": [
     "bus_panel_zm_interface"
    ],
@@ -851,7 +877,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 65,
+   "item": 67,
    "part_ids": [
     "bus_panel_zp_nadir"
    ],
@@ -864,7 +890,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 66,
+   "item": 68,
    "part_ids": [
     "closeout_x_mymz"
    ],
@@ -877,7 +903,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 67,
+   "item": 69,
    "part_ids": [
     "closeout_x_mypz"
    ],
@@ -890,7 +916,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 68,
+   "item": 70,
    "part_ids": [
     "closeout_x_pymz"
    ],
@@ -903,7 +929,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 69,
+   "item": 71,
    "part_ids": [
     "closeout_x_pypz"
    ],
@@ -916,7 +942,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 70,
+   "item": 72,
    "part_ids": [
     "closeout_y_mxmz"
    ],
@@ -929,7 +955,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 71,
+   "item": 73,
    "part_ids": [
     "closeout_y_mxpz"
    ],
@@ -942,7 +968,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 72,
+   "item": 74,
    "part_ids": [
     "closeout_y_pxmz"
    ],
@@ -955,7 +981,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 73,
+   "item": 75,
    "part_ids": [
     "closeout_y_pxpz"
    ],
@@ -968,7 +994,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 74,
+   "item": 76,
    "part_ids": [
     "closeout_z_mxmy"
    ],
@@ -981,7 +1007,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 75,
+   "item": 77,
    "part_ids": [
     "closeout_z_mxpy"
    ],
@@ -994,7 +1020,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 76,
+   "item": 78,
    "part_ids": [
     "closeout_z_pxmy"
    ],
@@ -1007,7 +1033,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 77,
+   "item": 79,
    "part_ids": [
     "closeout_z_pxpy"
    ],
@@ -1020,7 +1046,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 78,
+   "item": 80,
    "part_ids": [
     "compute_vault"
    ],
@@ -1033,7 +1059,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 79,
+   "item": 81,
    "part_ids": [
     "vault_connector_1",
     "vault_connector_2"
@@ -1047,7 +1073,7 @@
    "basis": "[A] 15 g Micro-D 51-pin bulkhead receptacle with backshell"
   },
   {
-   "item": 80,
+   "item": 82,
    "part_ids": [
     "vault_fitting_coolant_A"
    ],
@@ -1060,7 +1086,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 81,
+   "item": 83,
    "part_ids": [
     "vault_fitting_coolant_B"
    ],
@@ -1073,7 +1099,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 82,
+   "item": 84,
    "part_ids": [
     "vault_gasket"
    ],
@@ -1086,7 +1112,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 83,
+   "item": 85,
    "part_ids": [
     "vault_lid"
    ],
@@ -1099,7 +1125,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 84,
+   "item": 86,
    "part_ids": [
     "vault_lid_dowels"
    ],
@@ -1112,7 +1138,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 85,
+   "item": 87,
    "part_ids": [
     "vault_lid_fasteners"
    ],
@@ -1125,7 +1151,7 @@
    "basis": "CAD volume x 7900 kg/m3 plus 34 inserts x 0.3 g [A]"
   },
   {
-   "item": 86,
+   "item": 88,
    "part_ids": [
     "vault_vent_baffle"
    ],
@@ -1138,7 +1164,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 87,
+   "item": 89,
    "part_ids": [
     "mech_rad_cup"
    ],
@@ -1151,7 +1177,20 @@
    "basis": "budget [A]"
   },
   {
-   "item": 88,
+   "item": 90,
+   "part_ids": [
+    "mech_rad_hardpoint"
+   ],
+   "name": "mech rad hardpoint",
+   "material": "Al 7075 bushing (2810 kg/m3 [A]) potted in epoxy (1400 kg/m3 [A])",
+   "quantity": 1,
+   "mass_each_kg": 0.0302,
+   "mass_kg": 0.0302,
+   "budget_row": "Radiator mechanism",
+   "basis": "CAD volume x density"
+  },
+  {
+   "item": 91,
    "part_ids": [
     "mech_rad_holddown"
    ],
@@ -1164,7 +1203,7 @@
    "basis": "[P] EBAD NEA 9100 70 g"
   },
   {
-   "item": 89,
+   "item": 92,
    "part_ids": [
     "mech_rad_leaf_hinge"
    ],
@@ -1177,7 +1216,7 @@
    "basis": "budget [A]"
   },
   {
-   "item": 90,
+   "item": 93,
    "part_ids": [
     "mech_rad_leaf_hinge_2"
    ],
@@ -1190,7 +1229,7 @@
    "basis": "budget [A]"
   },
   {
-   "item": 91,
+   "item": 94,
    "part_ids": [
     "mech_rad_root_bracket"
    ],
@@ -1203,7 +1242,7 @@
    "basis": "budget [A]"
   },
   {
-   "item": 92,
+   "item": 95,
    "part_ids": [
     "mech_rad_root_knuckles"
    ],
@@ -1216,7 +1255,7 @@
    "basis": "budget [A]"
   },
   {
-   "item": 93,
+   "item": 96,
    "part_ids": [
     "radiator_leaf_1",
     "radiator_leaf_2",
@@ -1231,7 +1270,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 94,
+   "item": 97,
    "part_ids": [
     "mlb_ring_satellite_side"
    ],
@@ -1244,7 +1283,7 @@
    "basis": "[P] MLB 15 in upper assembly 1.47 lbm"
   },
   {
-   "item": 95,
+   "item": 98,
    "part_ids": [
     "array_wm_p1"
    ],
@@ -1257,7 +1296,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 96,
+   "item": 99,
    "part_ids": [
     "array_wm_p2"
    ],
@@ -1270,7 +1309,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 97,
+   "item": 100,
    "part_ids": [
     "array_wm_p3"
    ],
@@ -1283,7 +1322,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 98,
+   "item": 101,
    "part_ids": [
     "array_wm_p4"
    ],
@@ -1296,7 +1335,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 99,
+   "item": 102,
    "part_ids": [
     "array_wm_p5"
    ],
@@ -1309,7 +1348,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 100,
+   "item": 103,
    "part_ids": [
     "array_wp_p1"
    ],
@@ -1322,7 +1361,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 101,
+   "item": 104,
    "part_ids": [
     "array_wp_p2"
    ],
@@ -1335,7 +1374,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 102,
+   "item": 105,
    "part_ids": [
     "array_wp_p3"
    ],
@@ -1348,7 +1387,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 103,
+   "item": 106,
    "part_ids": [
     "array_wp_p4"
    ],
@@ -1361,7 +1400,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 104,
+   "item": 107,
    "part_ids": [
     "array_wp_p5"
    ],
@@ -1374,7 +1413,7 @@
    "basis": "CAD volume x density"
   },
   {
-   "item": 105,
+   "item": 108,
    "part_ids": [
     "thruster_bracket"
    ],
@@ -1387,7 +1426,7 @@
    "basis": "budget point mass"
   },
   {
-   "item": 106,
+   "item": 109,
    "part_ids": [
     "thruster_module"
    ],
@@ -1400,7 +1439,7 @@
    "basis": "budget point mass"
   },
   {
-   "item": 107,
+   "item": 110,
    "part_ids": [],
    "name": "adcs unallocated",
    "material": "allowance, no geometry",
@@ -1411,7 +1450,7 @@
    "basis": "design.json 5.5 kg minus 4 wheels, 3 torquers, two star tracker heads (0.45 kg each, NST datasheet), 2 sun sensors, GNSS (0.353 kg left; 0.903 kg before the heads)"
   },
   {
-   "item": 108,
+   "item": 111,
    "part_ids": [],
    "name": "coax runs",
    "material": "allowance, no geometry",
@@ -1422,7 +1461,7 @@
    "basis": "[A] two coax runs to the -z antennas and the switches: the 0.550 kg antenna set of the antenna-pointing study less antennas and switches (0.4297 kg)"
   },
   {
-   "item": 109,
+   "item": 112,
    "part_ids": [],
    "name": "antenna allowance unused",
    "material": "allowance, no geometry",
@@ -1433,18 +1472,18 @@
    "basis": "[C] the 0.75 kg antenna allowance (S 0.25 + X 0.50 of the earlier layout) less the 0.550 kg set: kept in the dry mass so the design total is unchanged"
   },
   {
-   "item": 110,
+   "item": 113,
    "part_ids": [],
    "name": "harness",
    "material": "allowance, no geometry",
    "quantity": 1,
-   "mass_each_kg": 4.167,
-   "mass_kg": 4.167,
+   "mass_each_kg": 4.173,
+   "mass_kg": 4.173,
    "budget_row": "Harness",
    "basis": "7% of dry mass, smeared over the panels in the FE model"
   },
   {
-   "item": 111,
+   "item": 114,
    "part_ids": [],
    "name": "inserts fasteners",
    "material": "allowance, no geometry",
@@ -1455,13 +1494,13 @@
    "basis": "[A] 200 potted inserts x 3 g + 100 bolts x 2 g, not modelled in CAD"
   },
   {
-   "item": 112,
+   "item": 115,
    "part_ids": [],
    "name": "growth margin",
    "material": "allowance, no geometry",
    "quantity": 1,
-   "mass_each_kg": 15.9238,
-   "mass_kg": 15.9238,
+   "mass_each_kg": 15.9468,
+   "mass_kg": 15.9468,
    "budget_row": "Growth margin",
    "basis": "25% allowance [A design.py], applied in the FE as a scale on equipment"
   }
@@ -1511,8 +1550,8 @@
   },
   {
    "row": "Array mechanisms",
-   "budget_kg": 5.22,
-   "bom_kg": 5.22,
+   "budget_kg": 5.276038,
+   "bom_kg": 5.276,
    "difference_kg": -0.0
   },
   {
@@ -1523,8 +1562,8 @@
   },
   {
    "row": "Radiator mechanism",
-   "budget_kg": 3.32,
-   "bom_kg": 3.32,
+   "budget_kg": 3.350167,
+   "bom_kg": 3.3502,
    "difference_kg": 0.0
   },
   {
@@ -1542,8 +1581,8 @@
   {
    "row": "Primary structure (honeycomb panels)",
    "budget_kg": 5.580800000000001,
-   "bom_kg": 5.656,
-   "difference_kg": 0.0752
+   "bom_kg": 5.6521,
+   "difference_kg": 0.0713
   },
   {
    "row": "Brackets, webs, fasteners",
@@ -1601,19 +1640,19 @@
   },
   {
    "row": "Harness",
-   "budget_kg": 4.166963660740741,
-   "bom_kg": 4.167,
+   "budget_kg": 4.172998010740741,
+   "bom_kg": 4.173,
    "difference_kg": 0.0
   },
   {
    "row": "Growth margin",
-   "budget_kg": 15.923753989259259,
-   "bom_kg": 15.9238,
-   "difference_kg": 0.0
+   "budget_kg": 15.946813826759259,
+   "bom_kg": 15.9468,
+   "difference_kg": -0.0
   }
  ],
- "bom_total_kg": 80.0917,
- "design_total_kg": 79.6188,
- "gap_kg": 0.4729,
+ "bom_total_kg": 80.203,
+ "design_total_kg": 79.7341,
+ "gap_kg": 0.4689,
  "gap_note": "The gap is the CAD volume-times-density mass of the honeycomb panels, closeouts, brackets, vault and lid, array substrate and radiator leaves against their budget rows (rows with a nonzero difference), the harness and growth margin allowances being carried as budget values; every other row is the budget mass placed as a point mass."
 }
