@@ -16,7 +16,8 @@ What the copy changes, and why:
 - Not copied: the build and check scripts (*.py, *.mjs) and the notes (*.md).
 - Links that leave satellite/site/ (the white paper, technical report and drawing set PDFs, and a docs/*.md note) are taken out
   of the copy, their labels kept as plain text. The PDFs name suppliers, and Aditya OKs supplier names before they are shared
-  (asked 2026-12-08). Once he has, set PUBLISH_PDFS = True: they are then copied to bcs-1/docs/ and linked there.
+  (asked 2026-12-08). He OK'd them behind the PIN the same day: PUBLISH_PDFS = True copies them to bcs-1/docs/ and links them
+  there. The docs/*.md note stays out (a repo file, not a page).
 
 Checks, exit 1 on any failure: every reference in index.html and every three.js import resolves to a copied file; no link
 leaves the copy; the robots meta is there; no em dash in the copy.
@@ -34,7 +35,7 @@ SLUG = "bcs-1"
 DST = os.path.join(SITE, "hab-testing", SLUG)
 URL = f"/hab-testing/{SLUG}/"
 
-PUBLISH_PDFS = False   # True only after Aditya's OK on the supplier names in these PDFs
+PUBLISH_PDFS = True    # Aditya OK'd publishing them behind the PIN, 2026-12-08
 PDFS = {   # link in the site -> file in the BosconSpace repo
     "../whitepaper/BCS-1-white-paper.pdf": "satellite/whitepaper/BCS-1-white-paper.pdf",
     "../report/BCS-1-technical-report.pdf": "satellite/report/BCS-1-technical-report.pdf",
