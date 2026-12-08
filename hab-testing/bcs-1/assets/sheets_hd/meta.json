@@ -1,0 +1,1449 @@
+{
+ "generated_by": "site/modules/drawings/build_sheet_assets.py",
+ "source": "site/assets/sheets/*.pdf (sim/sheet.py)",
+ "frame_mm": {
+  "x0": 20.0,
+  "y0": 10.0,
+  "x1": 410.0,
+  "y1": 287.0,
+  "zones_x": 8,
+  "zones_y": 6,
+  "note": "sim/sheet.py _frame: zones 1 to 8 left to right, A to F top to bottom"
+ },
+ "sheets": [
+  {
+   "id": "sheet_E001_eps",
+   "sid": "E001",
+   "svg": "assets/sheets_hd/sheet_E001_eps.svg",
+   "thumb": "assets/sheets_hd/sheet_E001_eps_thumb.png",
+   "png": "assets/sheets/sheet_E001_eps.png",
+   "pdf": "assets/sheets/sheet_E001_eps.pdf",
+   "w_mm": 419.86,
+   "h_mm": 296.93,
+   "svg_kb": 878,
+   "producer": "Matplotlib pdf backend v3.10.9",
+   "created": "D:20261206170101+05'1800'",
+   "title_block": {
+    "dwg_no": "BCS1-E-001",
+    "status": "CONCEPT, NOT FOR BUILD",
+    "rev": "D",
+    "scale": "NTS",
+    "sheet": "1 / 11",
+    "date": "2026-12-06",
+    "units": "mm unless stated",
+    "title": "ELECTRICAL POWER SYSTEM",
+    "project": "BCS-1 compute satellite, concept v0.5 (550 km SSO rideshare, LTAN 13:00 worst case)",
+    "subtitle": "Single-line diagram: two five-panel wings, MPPT, 28 V regulated bus, battery, load distribution",
+    "revisions": [
+     [
+      "REV",
+      "DATE",
+      "DESCRIPTION",
+      "BY"
+     ],
+     [
+      "C",
+      "2026-12-03",
+      "placement fixes: thruster through -z (thrust +z), two NST star trackers, -z antennas, vault on posts",
+      "BCS-1"
+     ],
+     [
+      "D",
+      "2026-12-06",
+      "three-leaf radiator fin O6a (0.78 m2), four vault braces C18, thrust axis and rails moved, 78.12 kg",
+      "BCS-1"
+     ]
+    ]
+   },
+   "hotspots": [
+    {
+     "label": "Array wings in the 3D model",
+     "term": "SOLAR ARRAY  10 PANELS IN 5 MIRROR PAIRS",
+     "view": "spacecraft",
+     "params": {
+      "part": "array_wp_p1"
+     },
+     "rect_mm": [
+      24.49,
+      11.79,
+      134.35,
+      19.65
+     ]
+    },
+    {
+     "label": "Power and orbit-average generation",
+     "term": "MPPT 1",
+     "view": "orbit",
+     "params": {},
+     "rect_mm": [
+      99.91,
+      42.29,
+      113.01,
+      48.52
+     ]
+    },
+    {
+     "label": "This sheet in the system architecture",
+     "term": "BCS1-E-001",
+     "view": "drawings",
+     "params": {
+      "sheet": "S001"
+     },
+     "rect_mm": [
+      230.42,
+      265.37,
+      271.52,
+      275.17
+     ]
+    }
+   ],
+   "balloons": []
+  },
+  {
+   "id": "sheet_T001_thermal_network",
+   "sid": "T001",
+   "svg": "assets/sheets_hd/sheet_T001_thermal_network.svg",
+   "thumb": "assets/sheets_hd/sheet_T001_thermal_network_thumb.png",
+   "png": "assets/sheets/sheet_T001_thermal_network.png",
+   "pdf": "assets/sheets/sheet_T001_thermal_network.pdf",
+   "w_mm": 419.86,
+   "h_mm": 296.93,
+   "svg_kb": 576,
+   "producer": "Matplotlib pdf backend v3.10.9",
+   "created": "D:20261206170324+05'1800'",
+   "title_block": {
+    "dwg_no": "BCS1-T-001",
+    "status": "CONCEPT, NOT FOR BUILD",
+    "rev": "D",
+    "scale": "NTS",
+    "sheet": "2 / 11",
+    "date": "2026-12-06",
+    "units": "mm unless stated",
+    "title": "THERMAL NETWORK",
+    "project": "BCS-1 compute satellite, concept v0.5 (550 km SSO rideshare, LTAN 13:00 worst case)",
+    "subtitle": "Lumped nodal model as simulated (ESATAN-TMS style), v0.5: no PCM, conductance switch, 3-leaf SLEE fin with its wing and bus view, vault boundary",
+    "revisions": [
+     [
+      "REV",
+      "DATE",
+      "DESCRIPTION",
+      "BY"
+     ],
+     [
+      "C",
+      "2026-12-03",
+      "placement fixes: thruster through -z (thrust +z), two NST star trackers, -z antennas, vault on posts",
+      "BCS-1"
+     ],
+     [
+      "D",
+      "2026-12-06",
+      "three-leaf radiator fin O6a (0.78 m2), four vault braces C18, thrust axis and rails moved, 78.12 kg",
+      "BCS-1"
+     ]
+    ]
+   },
+   "hotspots": [
+    {
+     "label": "GPU heat load: live thermal simulator",
+     "term": "Q_gpu 200 to 400 W",
+     "view": "thermal",
+     "params": {},
+     "rect_mm": [
+      36.21,
+      34.32,
+      67.75,
+      40.56
+     ]
+    },
+    {
+     "label": "Radiator absorbed loads: thermal view",
+     "term": "ABSORBED LOADS ON NODE 2001",
+     "view": "thermal",
+     "params": {},
+     "rect_mm": [
+      178.44,
+      11.33,
+      231.49,
+      17.4
+     ]
+    },
+    {
+     "label": "Conductance switch: coolant loop P&ID",
+     "term": "conductance switch",
+     "view": "drawings",
+     "params": {
+      "sheet": "T002"
+     },
+     "rect_mm": [
+      328.07,
+      251.23,
+      358.65,
+      257.47
+     ]
+    },
+    {
+     "label": "Node temperatures in the simulator",
+     "term": "NODE TABLE",
+     "view": "thermal",
+     "params": {},
+     "rect_mm": [
+      26.49,
+      139.56,
+      58.7,
+      147.42
+     ]
+    }
+   ],
+   "balloons": []
+  },
+  {
+   "id": "sheet_T002_coolant_loop_pid",
+   "sid": "T002",
+   "svg": "assets/sheets_hd/sheet_T002_coolant_loop_pid.svg",
+   "thumb": "assets/sheets_hd/sheet_T002_coolant_loop_pid_thumb.png",
+   "png": "assets/sheets/sheet_T002_coolant_loop_pid.png",
+   "pdf": "assets/sheets/sheet_T002_coolant_loop_pid.pdf",
+   "w_mm": 419.86,
+   "h_mm": 296.93,
+   "svg_kb": 560,
+   "producer": "Matplotlib pdf backend v3.10.9",
+   "created": "D:20261206170325+05'1800'",
+   "title_block": {
+    "dwg_no": "BCS1-T-002",
+    "status": "CONCEPT, NOT FOR BUILD",
+    "rev": "D",
+    "scale": "NTS",
+    "sheet": "3 / 11",
+    "date": "2026-12-06",
+    "units": "mm unless stated",
+    "title": "COOLANT LOOP",
+    "project": "BCS-1 compute satellite, concept v0.5 (550 km SSO rideshare, LTAN 13:00 worst case)",
+    "subtitle": "P&ID (ISA 5.1 tags), v0.5: redundant pumped single-phase loop, conductance switch, 3-leaf fin, vault lid unions; no PCM",
+    "revisions": [
+     [
+      "REV",
+      "DATE",
+      "DESCRIPTION",
+      "BY"
+     ],
+     [
+      "C",
+      "2026-12-03",
+      "placement fixes: thruster through -z (thrust +z), two NST star trackers, -z antennas, vault on posts",
+      "BCS-1"
+     ],
+     [
+      "D",
+      "2026-12-06",
+      "three-leaf radiator fin O6a (0.78 m2), four vault braces C18, thrust axis and rails moved, 78.12 kg",
+      "BCS-1"
+     ]
+    ]
+   },
+   "hotspots": [
+    {
+     "label": "Radiator fin, root leaf (v0.5): thermal view",
+     "term": "E-201A",
+     "view": "thermal",
+     "params": {},
+     "rect_mm": [
+      306.76,
+      39.65,
+      319.66,
+      45.56
+     ]
+    },
+    {
+     "label": "Cold plate CP-1 in the 3D model",
+     "term": "E-101",
+     "view": "spacecraft",
+     "params": {
+      "part": "gpu_cold_plate"
+     },
+     "rect_mm": [
+      218.0,
+      18.09,
+      229.85,
+      24.33
+     ]
+    },
+    {
+     "label": "Thermostatic bypass = conductance switch: thermal view",
+     "term": "TCV-101",
+     "view": "thermal",
+     "params": {},
+     "rect_mm": [
+      263.67,
+      107.7,
+      278.87,
+      113.78
+     ]
+    },
+    {
+     "label": "Pumped loop: thermal view",
+     "term": "P-101A",
+     "view": "thermal",
+     "params": {},
+     "rect_mm": [
+      73.19,
+      69.91,
+      86.73,
+      75.99
+     ]
+    },
+    {
+     "label": "Coolant hoses across the fin hinge in the 3D model",
+     "term": "LINE LIST",
+     "view": "spacecraft",
+     "params": {
+      "part": "coolant_hose_a"
+     },
+     "rect_mm": [
+      26.49,
+      163.56,
+      51.52,
+      171.41
+     ]
+    }
+   ],
+   "balloons": []
+  },
+  {
+   "id": "sheet_S001_system",
+   "sid": "S001",
+   "svg": "assets/sheets_hd/sheet_S001_system.svg",
+   "thumb": "assets/sheets_hd/sheet_S001_system_thumb.png",
+   "png": "assets/sheets/sheet_S001_system.png",
+   "pdf": "assets/sheets/sheet_S001_system.pdf",
+   "w_mm": 419.86,
+   "h_mm": 296.93,
+   "svg_kb": 760,
+   "producer": "Matplotlib pdf backend v3.10.9",
+   "created": "D:20261207020411+05'1800'",
+   "title_block": {
+    "dwg_no": "BCS1-S-001",
+    "status": "CONCEPT, NOT FOR BUILD",
+    "rev": "D",
+    "scale": "NTS",
+    "sheet": "4 / 11",
+    "date": "2026-12-06",
+    "units": "mm unless stated",
+    "title": "SYSTEM ARCHITECTURE",
+    "project": "BCS-1 compute satellite, concept v0.5 (550 km SSO rideshare, LTAN 13:00 worst case)",
+    "subtitle": "Spacecraft block and interface diagram (v0.5): power, data, RF and heat paths; thruster, wheels, torquers, separation ring, deployment",
+    "revisions": [
+     [
+      "REV",
+      "DATE",
+      "DESCRIPTION",
+      "BY"
+     ],
+     [
+      "C",
+      "2026-12-03",
+      "placement fixes: thruster through -z (thrust +z), two NST star trackers, -z antennas, vault on posts",
+      "BCS-1"
+     ],
+     [
+      "D",
+      "2026-12-06",
+      "three-leaf radiator fin O6a (0.78 m2), four vault braces C18, thrust axis and rails moved, 78.12 kg",
+      "BCS-1"
+     ]
+    ]
+   },
+   "hotspots": [
+    {
+     "label": "Compute vault in the 3D model",
+     "term": "COMPUTE VAULT",
+     "view": "spacecraft",
+     "params": {
+      "part": "compute_vault"
+     },
+     "rect_mm": [
+      272.41,
+      86.52,
+      303.69,
+      93.08
+     ]
+    },
+    {
+     "label": "Coolant loop P&ID, sheet T-002",
+     "term": "COOLANT LOOP  (T-002)",
+     "view": "drawings",
+     "params": {
+      "sheet": "T002"
+     },
+     "rect_mm": [
+      112.46,
+      86.26,
+      160.11,
+      93.14
+     ]
+    },
+    {
+     "label": "Electrical power system, sheet E-001",
+     "term": "PCDU  (BCS1-E-001)",
+     "view": "drawings",
+     "params": {
+      "sheet": "E001"
+     },
+     "rect_mm": [
+      116.46,
+      30.27,
+      156.96,
+      37.15
+     ]
+    },
+    {
+     "label": "Radiator: thermal view",
+     "term": "E-201  RADIATOR",
+     "view": "thermal",
+     "params": {},
+     "rect_mm": [
+      36.49,
+      86.26,
+      71.58,
+      93.14
+     ]
+    },
+    {
+     "label": "Link budget and passes",
+     "term": "COMMS",
+     "view": "orbit",
+     "params": {},
+     "rect_mm": [
+      330.39,
+      30.27,
+      347.7,
+      37.15
+     ]
+    },
+    {
+     "label": "Array wings in the 3D model",
+     "term": "SA-1  SOLAR ARRAY",
+     "view": "spacecraft",
+     "params": {
+      "part": "array_wp_p1"
+     },
+     "rect_mm": [
+      36.49,
+      30.27,
+      76.54,
+      37.15
+     ]
+    }
+   ],
+   "balloons": []
+  },
+  {
+   "id": "sheet_D001_data_compute",
+   "sid": "D001",
+   "svg": "assets/sheets_hd/sheet_D001_data_compute.svg",
+   "thumb": "assets/sheets_hd/sheet_D001_data_compute_thumb.png",
+   "png": "assets/sheets/sheet_D001_data_compute.png",
+   "pdf": "assets/sheets/sheet_D001_data_compute.pdf",
+   "w_mm": 419.86,
+   "h_mm": 296.93,
+   "svg_kb": 702,
+   "producer": "Matplotlib pdf backend v3.10.9",
+   "created": "D:20261207020412+05'1800'",
+   "title_block": {
+    "dwg_no": "BCS1-D-001",
+    "status": "CONCEPT, NOT FOR BUILD",
+    "rev": "D",
+    "scale": "NTS",
+    "sheet": "5 / 11",
+    "date": "2026-12-06",
+    "units": "mm unless stated",
+    "title": "DATA AND COMPUTE PATH",
+    "project": "BCS-1 compute satellite, concept v0.5 (550 km SSO rideshare, LTAN 13:00 worst case)",
+    "subtitle": "Prompt and result path ground to GPU, the thermal-aware power-cap loop, GPU power states incl. thruster firing, fault handling (v0.5)",
+    "revisions": [
+     [
+      "REV",
+      "DATE",
+      "DESCRIPTION",
+      "BY"
+     ],
+     [
+      "C",
+      "2026-12-03",
+      "placement fixes: thruster through -z (thrust +z), two NST star trackers, -z antennas, vault on posts",
+      "BCS-1"
+     ],
+     [
+      "D",
+      "2026-12-06",
+      "three-leaf radiator fin O6a (0.78 m2), four vault braces C18, thrust axis and rails moved, 78.12 kg",
+      "BCS-1"
+     ]
+    ]
+   },
+   "hotspots": [
+    {
+     "label": "GPU control and data path: compute view",
+     "term": "H100 NVL 94 GB",
+     "view": "compute",
+     "params": {},
+     "rect_mm": [
+      278.41,
+      24.26,
+      312.05,
+      31.15
+     ]
+    },
+    {
+     "label": "Power-cap controller: compute view",
+     "term": "THERMAL-AWARE POWER-CAP LOOP",
+     "view": "compute",
+     "params": {},
+     "rect_mm": [
+      290.79,
+      251.23,
+      336.2,
+      257.47
+     ]
+    },
+    {
+     "label": "Link budget: orbit and link view",
+     "term": "DAILY DATA VOLUME",
+     "view": "orbit",
+     "params": {},
+     "rect_mm": [
+      26.49,
+      195.53,
+      77.34,
+      203.39
+     ]
+    },
+    {
+     "label": "Radiation and faults: compute view",
+     "term": "FAULT DETECTION AND RESPONSE",
+     "view": "compute",
+     "params": {},
+     "rect_mm": [
+      26.49,
+      231.54,
+      109.13,
+      239.39
+     ]
+    }
+   ],
+   "balloons": []
+  },
+  {
+   "id": "sheet_C001_conops",
+   "sid": "C001",
+   "svg": "assets/sheets_hd/sheet_C001_conops.svg",
+   "thumb": "assets/sheets_hd/sheet_C001_conops_thumb.png",
+   "png": "assets/sheets/sheet_C001_conops.png",
+   "pdf": "assets/sheets/sheet_C001_conops.pdf",
+   "w_mm": 419.86,
+   "h_mm": 296.93,
+   "svg_kb": 749,
+   "producer": "Matplotlib pdf backend v3.10.9",
+   "created": "D:20261207020420+05'1800'",
+   "title_block": {
+    "dwg_no": "BCS1-C-001",
+    "status": "CONCEPT, NOT FOR BUILD",
+    "rev": "D",
+    "scale": "NTS",
+    "sheet": "6 / 11",
+    "date": "2026-12-06",
+    "units": "mm unless stated",
+    "title": "CONCEPT OF OPERATIONS",
+    "project": "BCS-1 compute satellite, concept v0.5 (550 km SSO rideshare, LTAN 13:00 worst case)",
+    "subtitle": "Mission phases, the deployment sequence (separation to SLEE-V), one simulated orbit of the worst day at 550 km, LTAN 13:00, lifetime",
+    "revisions": [
+     [
+      "REV",
+      "DATE",
+      "DESCRIPTION",
+      "BY"
+     ],
+     [
+      "C",
+      "2026-12-03",
+      "placement fixes: thruster through -z (thrust +z), two NST star trackers, -z antennas, vault on posts",
+      "BCS-1"
+     ],
+     [
+      "D",
+      "2026-12-06",
+      "three-leaf radiator fin O6a (0.78 m2), four vault braces C18, thrust axis and rails moved, 78.12 kg",
+      "BCS-1"
+     ]
+    ]
+   },
+   "hotspots": [
+    {
+     "label": "Worst sample day: thermal view",
+     "term": "ONE ORBIT OF THE WORST SAMPLE DAY",
+     "view": "thermal",
+     "params": {},
+     "rect_mm": [
+      32.52,
+      102.74,
+      110.62,
+      109.63
+     ]
+    },
+    {
+     "label": "Eclipse over a year: orbit view",
+     "term": "ECLIPSE AT 550 km, 1 YEAR",
+     "view": "orbit",
+     "params": {},
+     "rect_mm": [
+      26.49,
+      186.53,
+      94.09,
+      194.39
+     ]
+    },
+    {
+     "label": "Station keeping and re-entry: end of life view",
+     "term": "LIFETIME AND DISPOSAL",
+     "view": "reentry",
+     "params": {},
+     "rect_mm": [
+      26.49,
+      211.54,
+      87.32,
+      219.4
+     ]
+    },
+    {
+     "label": "Decay and demise: end of life view",
+     "term": "P4  END OF LIFE",
+     "view": "reentry",
+     "params": {},
+     "rect_mm": [
+      338.39,
+      19.92,
+      363.46,
+      25.75
+     ]
+    }
+   ],
+   "balloons": []
+  },
+  {
+   "id": "sheet_G001_geometry",
+   "sid": "G001",
+   "svg": "assets/sheets_hd/sheet_G001_geometry.svg",
+   "thumb": "assets/sheets_hd/sheet_G001_geometry_thumb.png",
+   "png": "assets/sheets/sheet_G001_geometry.png",
+   "pdf": "assets/sheets/sheet_G001_geometry.pdf",
+   "w_mm": 419.86,
+   "h_mm": 296.93,
+   "svg_kb": 491,
+   "producer": "Matplotlib pdf backend v3.10.9",
+   "created": "D:20261207020426+05'1800'",
+   "title_block": {
+    "dwg_no": "BCS1-G-001",
+    "status": "CONCEPT, NOT FOR BUILD",
+    "rev": "D",
+    "scale": "NTS",
+    "sheet": "7 / 11",
+    "date": "2026-12-06",
+    "units": "mm unless stated",
+    "title": "GEOMETRY AND ATTITUDE",
+    "project": "BCS-1 compute satellite, concept v0.5 (550 km SSO rideshare, LTAN 13:00 worst case)",
+    "subtitle": "Orbit and shadow geometry to scale (550 km, LTAN 13:00), the SLEE-V body frame, beta and eclipse over the year, face loads",
+    "revisions": [
+     [
+      "REV",
+      "DATE",
+      "DESCRIPTION",
+      "BY"
+     ],
+     [
+      "C",
+      "2026-12-03",
+      "placement fixes: thruster through -z (thrust +z), two NST star trackers, -z antennas, vault on posts",
+      "BCS-1"
+     ],
+     [
+      "D",
+      "2026-12-06",
+      "three-leaf radiator fin O6a (0.78 m2), four vault braces C18, thrust axis and rails moved, 78.12 kg",
+      "BCS-1"
+     ]
+    ]
+   },
+   "hotspots": [
+    {
+     "label": "Orbit geometry: orbit view",
+     "term": "ORBIT PLANE AT |beta|",
+     "view": "orbit",
+     "params": {},
+     "rect_mm": [
+      32.72,
+      13.24,
+      78.38,
+      20.12
+     ]
+    },
+    {
+     "label": "Beta angle and eclipse: orbit view",
+     "term": "OVER ONE YEAR (550 km, LTAN 13:00)",
+     "view": "orbit",
+     "params": {},
+     "rect_mm": [
+      44.61,
+      145.2,
+      119.01,
+      152.09
+     ]
+    },
+    {
+     "label": "Face loads in SLEE-V: thermal view",
+     "term": "FACES IN SLEE-V",
+     "view": "thermal",
+     "params": {},
+     "rect_mm": [
+      230.42,
+      151.54,
+      271.86,
+      159.4
+     ]
+    }
+   ],
+   "balloons": []
+  },
+  {
+   "id": "sheet_M001_stowed",
+   "sid": "M001",
+   "svg": "assets/sheets_hd/sheet_M001_stowed.svg",
+   "thumb": "assets/sheets_hd/sheet_M001_stowed_thumb.png",
+   "png": "assets/sheets/sheet_M001_stowed.png",
+   "pdf": "assets/sheets/sheet_M001_stowed.pdf",
+   "w_mm": 419.86,
+   "h_mm": 296.93,
+   "svg_kb": 9118,
+   "producer": "Matplotlib pdf backend v3.10.9",
+   "created": "D:20261206180602+05'1800'",
+   "title_block": {
+    "dwg_no": "BCS1-M-001",
+    "status": "CONCEPT, NOT FOR BUILD",
+    "rev": "D",
+    "scale": "see views",
+    "sheet": "8 / 11",
+    "date": "2026-12-06",
+    "units": "mm unless stated",
+    "title": "STOWED CONFIGURATION",
+    "project": "BCS-1 compute satellite, concept v0.5 (550 km SSO rideshare, LTAN 13:00 worst case)",
+    "subtitle": "Orthographic views, third angle, with overall dimensions: launch configuration inside the rideshare envelope",
+    "revisions": [
+     [
+      "REV",
+      "DATE",
+      "DESCRIPTION",
+      "BY"
+     ],
+     [
+      "C",
+      "2026-12-03",
+      "placement fixes: thruster through -z (thrust +z), two NST star trackers, -z antennas, vault on posts",
+      "BCS-1"
+     ],
+     [
+      "D",
+      "2026-12-06",
+      "three-leaf radiator fin O6a (0.78 m2), four vault braces C18, thrust axis and rails moved, 78.12 kg",
+      "BCS-1"
+     ]
+    ]
+   },
+   "hotspots": [
+    {
+     "label": "Interactive front view (hidden lines)",
+     "term": "FRONT VIEW",
+     "view": "drawings",
+     "params": {
+      "tab": "viewer",
+      "cfg": "stowed",
+      "v": "front"
+     },
+     "rect_mm": [
+      99.79,
+      215.37,
+      124.49,
+      221.93
+     ]
+    },
+    {
+     "label": "Interactive top view (hidden lines)",
+     "term": "TOP VIEW",
+     "view": "drawings",
+     "params": {
+      "tab": "viewer",
+      "cfg": "stowed",
+      "v": "top"
+     },
+     "rect_mm": [
+      102.15,
+      95.96,
+      122.1,
+      102.52
+     ]
+    },
+    {
+     "label": "Interactive side view (hidden lines)",
+     "term": "RIGHT SIDE VIEW",
+     "view": "drawings",
+     "params": {
+      "tab": "viewer",
+      "cfg": "stowed",
+      "v": "side"
+     },
+     "rect_mm": [
+      286.25,
+      215.37,
+      318.93,
+      221.93
+     ]
+    },
+    {
+     "label": "Interactive isometric view",
+     "term": "ISOMETRIC VIEW",
+     "view": "drawings",
+     "params": {
+      "tab": "viewer",
+      "cfg": "stowed",
+      "v": "iso"
+     },
+     "rect_mm": [
+      286.64,
+      100.93,
+      318.54,
+      107.49
+     ]
+    },
+    {
+     "label": "Stowed box 588 x 505 x 833 mm incl. the MLB stack: compactness view",
+     "term": "588",
+     "view": "compact",
+     "params": {},
+     "rect_mm": [
+      113.31,
+      92.12,
+      121.61,
+      98.36
+     ]
+    }
+   ],
+   "balloons": [
+    {
+     "item": 98,
+     "part": "array_wp_p5",
+     "name": "array wp p5",
+     "c_mm": [
+      163.85,
+      175.67
+     ]
+    },
+    {
+     "item": 97,
+     "part": "array_wp_p4",
+     "name": "array wp p4",
+     "c_mm": [
+      163.85,
+      184.17
+     ]
+    },
+    {
+     "item": 96,
+     "part": "array_wp_p3",
+     "name": "array wp p3",
+     "c_mm": [
+      163.85,
+      192.67
+     ]
+    },
+    {
+     "item": 95,
+     "part": "array_wp_p2",
+     "name": "array wp p2",
+     "c_mm": [
+      163.85,
+      201.17
+     ]
+    },
+    {
+     "item": 94,
+     "part": "array_wp_p1",
+     "name": "array wp p1",
+     "c_mm": [
+      163.85,
+      209.67
+     ]
+    },
+    {
+     "item": 16,
+     "part": "mech_wp_hinge_1",
+     "name": "mech wp hinge",
+     "c_mm": [
+      162.49,
+      226.15
+     ]
+    },
+    {
+     "item": 11,
+     "part": "mech_wm_hinge_1",
+     "name": "mech wm hinge",
+     "c_mm": [
+      72.45,
+      226.15
+     ]
+    },
+    {
+     "item": 87,
+     "part": "radiator_leaf_1",
+     "name": "radiator leaf",
+     "c_mm": [
+      71.09,
+      177.21
+     ]
+    },
+    {
+     "item": 92,
+     "part": "array_wm_p4",
+     "name": "array wm p4",
+     "c_mm": [
+      71.09,
+      168.71
+     ]
+    },
+    {
+     "item": 93,
+     "part": "array_wm_p5",
+     "name": "array wm p5",
+     "c_mm": [
+      71.09,
+      160.21
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sheet_M002_deployed",
+   "sid": "M002",
+   "svg": "assets/sheets_hd/sheet_M002_deployed.svg",
+   "thumb": "assets/sheets_hd/sheet_M002_deployed_thumb.png",
+   "png": "assets/sheets/sheet_M002_deployed.png",
+   "pdf": "assets/sheets/sheet_M002_deployed.pdf",
+   "w_mm": 419.86,
+   "h_mm": 296.93,
+   "svg_kb": 8715,
+   "producer": "Matplotlib pdf backend v3.10.9",
+   "created": "D:20261206180605+05'1800'",
+   "title_block": {
+    "dwg_no": "BCS1-M-002",
+    "status": "CONCEPT, NOT FOR BUILD",
+    "rev": "D",
+    "scale": "see views",
+    "sheet": "9 / 11",
+    "date": "2026-12-06",
+    "units": "mm unless stated",
+    "title": "DEPLOYED CONFIGURATION",
+    "project": "BCS-1 compute satellite, concept v0.5 (550 km SSO rideshare, LTAN 13:00 worst case)",
+    "subtitle": "Orthographic views of the deployed satellite: array wings and radiator fin open",
+    "revisions": [
+     [
+      "REV",
+      "DATE",
+      "DESCRIPTION",
+      "BY"
+     ],
+     [
+      "C",
+      "2026-12-03",
+      "placement fixes: thruster through -z (thrust +z), two NST star trackers, -z antennas, vault on posts",
+      "BCS-1"
+     ],
+     [
+      "D",
+      "2026-12-06",
+      "three-leaf radiator fin O6a (0.78 m2), four vault braces C18, thrust axis and rails moved, 78.12 kg",
+      "BCS-1"
+     ]
+    ]
+   },
+   "hotspots": [
+    {
+     "label": "Interactive front view (hidden lines)",
+     "term": "FRONT VIEW",
+     "view": "drawings",
+     "params": {
+      "tab": "viewer",
+      "cfg": "deployed",
+      "v": "front"
+     },
+     "rect_mm": [
+      99.79,
+      186.59,
+      124.49,
+      193.15
+     ]
+    },
+    {
+     "label": "Interactive top view (hidden lines)",
+     "term": "TOP VIEW",
+     "view": "drawings",
+     "params": {
+      "tab": "viewer",
+      "cfg": "deployed",
+      "v": "top"
+     },
+     "rect_mm": [
+      102.15,
+      90.8,
+      122.1,
+      97.36
+     ]
+    },
+    {
+     "label": "Interactive side view (hidden lines)",
+     "term": "RIGHT SIDE VIEW",
+     "view": "drawings",
+     "params": {
+      "tab": "viewer",
+      "cfg": "deployed",
+      "v": "side"
+     },
+     "rect_mm": [
+      286.25,
+      186.59,
+      318.93,
+      193.15
+     ]
+    },
+    {
+     "label": "Interactive isometric view",
+     "term": "ISOMETRIC VIEW",
+     "view": "drawings",
+     "params": {
+      "tab": "viewer",
+      "cfg": "deployed",
+      "v": "iso"
+     },
+     "rect_mm": [
+      286.64,
+      99.95,
+      318.54,
+      106.51
+     ]
+    }
+   ],
+   "balloons": [
+    {
+     "item": 95,
+     "part": "array_wp_p2",
+     "name": "array wp p2",
+     "c_mm": [
+      200.06,
+      144.97
+     ]
+    },
+    {
+     "item": 96,
+     "part": "array_wp_p3",
+     "name": "array wp p3",
+     "c_mm": [
+      200.06,
+      153.66
+     ]
+    },
+    {
+     "item": 97,
+     "part": "array_wp_p4",
+     "name": "array wp p4",
+     "c_mm": [
+      200.06,
+      162.16
+     ]
+    },
+    {
+     "item": 98,
+     "part": "array_wp_p5",
+     "name": "array wp p5",
+     "c_mm": [
+      200.06,
+      171.68
+     ]
+    },
+    {
+     "item": 94,
+     "part": "array_wp_p1",
+     "name": "array wp p1",
+     "c_mm": [
+      200.06,
+      181.32
+     ]
+    },
+    {
+     "item": 87,
+     "part": "radiator_leaf_1",
+     "name": "radiator leaf",
+     "c_mm": [
+      200.06,
+      189.81
+     ]
+    },
+    {
+     "item": 16,
+     "part": "mech_wp_hinge_1",
+     "name": "mech wp hinge",
+     "c_mm": [
+      199.12,
+      197.37
+     ]
+    },
+    {
+     "item": 11,
+     "part": "mech_wm_hinge_1",
+     "name": "mech wm hinge",
+     "c_mm": [
+      34.88,
+      181.59
+     ]
+    },
+    {
+     "item": 93,
+     "part": "array_wm_p5",
+     "name": "array wm p5",
+     "c_mm": [
+      34.88,
+      171.68
+     ]
+    },
+    {
+     "item": 92,
+     "part": "array_wm_p4",
+     "name": "array wm p4",
+     "c_mm": [
+      34.88,
+      157.97
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sheet_M003_vault_bom",
+   "sid": "M003",
+   "svg": "assets/sheets_hd/sheet_M003_vault_bom.svg",
+   "thumb": "assets/sheets_hd/sheet_M003_vault_bom_thumb.png",
+   "png": "assets/sheets/sheet_M003_vault_bom.png",
+   "pdf": "assets/sheets/sheet_M003_vault_bom.pdf",
+   "w_mm": 419.86,
+   "h_mm": 296.93,
+   "svg_kb": 1037,
+   "producer": "Matplotlib pdf backend v3.10.9",
+   "created": "D:20261206180608+05'1800'",
+   "title_block": {
+    "dwg_no": "BCS1-M-003",
+    "status": "CONCEPT, NOT FOR BUILD",
+    "rev": "D",
+    "scale": "see views",
+    "sheet": "10 / 11",
+    "date": "2026-12-06",
+    "units": "mm unless stated",
+    "title": "VAULT SECTION AND BOM",
+    "project": "BCS-1 compute satellite, concept v0.5 (550 km SSO rideshare, LTAN 13:00 worst case)",
+    "subtitle": "Section through the radiation vault, GPU card, cold plate and host board, and the bill of materials tied to the mass budget",
+    "revisions": [
+     [
+      "REV",
+      "DATE",
+      "DESCRIPTION",
+      "BY"
+     ],
+     [
+      "C",
+      "2026-12-03",
+      "placement fixes: thruster through -z (thrust +z), two NST star trackers, -z antennas, vault on posts",
+      "BCS-1"
+     ],
+     [
+      "D",
+      "2026-12-06",
+      "three-leaf radiator fin O6a (0.78 m2), four vault braces C18, thrust axis and rails moved, 78.12 kg",
+      "BCS-1"
+     ]
+    ]
+   },
+   "hotspots": [
+    {
+     "label": "Interactive vault section",
+     "term": "SECTION A-A",
+     "view": "drawings",
+     "params": {
+      "tab": "viewer",
+      "cfg": "section",
+      "v": "section_vault"
+     },
+     "rect_mm": [
+      85.72,
+      131.28,
+      110.68,
+      137.84
+     ]
+    },
+    {
+     "label": "Compute vault in the 3D model",
+     "term": "DETAIL C  COMPUTE VAULT",
+     "view": "spacecraft",
+     "params": {
+      "part": "compute_vault"
+     },
+     "rect_mm": [
+      68.17,
+      221.36,
+      116.8,
+      227.92
+     ]
+    },
+    {
+     "label": "Assembly sequence and BOM: build view",
+     "term": "BILL OF MATERIALS",
+     "view": "build",
+     "params": {},
+     "rect_mm": [
+      344.41,
+      251.23,
+      368.97,
+      257.47
+     ]
+    }
+   ],
+   "balloons": [
+    {
+     "item": 55,
+     "part": "bus_panel_xp",
+     "name": "bus panel xp",
+     "c_mm": [
+      151.52,
+      126.56
+     ]
+    },
+    {
+     "item": 54,
+     "part": "bus_panel_xm",
+     "name": "bus panel xm",
+     "c_mm": [
+      84.73,
+      124.98
+     ]
+    },
+    {
+     "item": 43,
+     "part": "compute_chassis",
+     "name": "compute chassis",
+     "c_mm": [
+      84.73,
+      115.34
+     ]
+    },
+    {
+     "item": 49,
+     "part": "gpu_card_h100_nvl",
+     "name": "gpu card h100 nvl",
+     "c_mm": [
+      84.73,
+      106.84
+     ]
+    },
+    {
+     "item": 50,
+     "part": "host_board",
+     "name": "host board",
+     "c_mm": [
+      84.73,
+      98.35
+     ]
+    },
+    {
+     "item": 72,
+     "part": "compute_vault",
+     "name": "compute vault",
+     "c_mm": [
+      84.73,
+      85.67
+     ]
+    },
+    {
+     "item": 77,
+     "part": "vault_lid",
+     "name": "vault lid",
+     "c_mm": [
+      84.73,
+      77.17
+     ]
+    },
+    {
+     "item": 20,
+     "part": "battery",
+     "name": "battery",
+     "c_mm": [
+      84.73,
+      61.29
+     ]
+    },
+    {
+     "item": 79,
+     "part": "vault_lid_fasteners",
+     "name": "vault lid fasteners",
+     "c_mm": [
+      170.0,
+      176.4
+     ]
+    },
+    {
+     "item": 43,
+     "part": "compute_chassis",
+     "name": "compute chassis",
+     "c_mm": [
+      65.94,
+      216.98
+     ]
+    },
+    {
+     "item": 49,
+     "part": "gpu_card_h100_nvl",
+     "name": "gpu card h100 nvl",
+     "c_mm": [
+      65.94,
+      208.49
+     ]
+    },
+    {
+     "item": 48,
+     "part": "gpu_cold_plate",
+     "name": "gpu cold plate",
+     "c_mm": [
+      65.94,
+      195.8
+     ]
+    },
+    {
+     "item": 50,
+     "part": "host_board",
+     "name": "host board",
+     "c_mm": [
+      65.94,
+      182.46
+     ]
+    },
+    {
+     "item": 72,
+     "part": "compute_vault",
+     "name": "compute vault",
+     "c_mm": [
+      65.94,
+      173.96
+     ]
+    },
+    {
+     "item": 77,
+     "part": "vault_lid",
+     "name": "vault lid",
+     "c_mm": [
+      70.37,
+      169.9
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sheet_M004_array_fold",
+   "sid": "M004",
+   "svg": "assets/sheets_hd/sheet_M004_array_fold.svg",
+   "thumb": "assets/sheets_hd/sheet_M004_array_fold_thumb.png",
+   "png": "assets/sheets/sheet_M004_array_fold.png",
+   "pdf": "assets/sheets/sheet_M004_array_fold.pdf",
+   "w_mm": 419.86,
+   "h_mm": 296.93,
+   "svg_kb": 612,
+   "producer": "Matplotlib pdf backend v3.10.9",
+   "created": "D:20261206180610+05'1800'",
+   "title_block": {
+    "dwg_no": "BCS1-M-004",
+    "status": "CONCEPT, NOT FOR BUILD",
+    "rev": "D",
+    "scale": "see views",
+    "sheet": "11 / 11",
+    "date": "2026-12-06",
+    "units": "mm unless stated",
+    "title": "ARRAY FOLD AND HINGE DETAIL",
+    "project": "BCS-1 compute satellite, concept v0.5 (550 km SSO rideshare, LTAN 13:00 worst case)",
+    "subtitle": "A1: two five-panel Z-fold wings on +-x, root hinge on the +y edge, opening into one Sun-side sheet; 3-leaf fin on -y, O6a (MuJoCo keyframes)",
+    "revisions": [
+     [
+      "REV",
+      "DATE",
+      "DESCRIPTION",
+      "BY"
+     ],
+     [
+      "C",
+      "2026-12-03",
+      "placement fixes: thruster through -z (thrust +z), two NST star trackers, -z antennas, vault on posts",
+      "BCS-1"
+     ],
+     [
+      "D",
+      "2026-12-06",
+      "three-leaf radiator fin O6a (0.78 m2), four vault braces C18, thrust axis and rails moved, 78.12 kg",
+      "BCS-1"
+     ]
+    ]
+   },
+   "hotspots": [
+    {
+     "label": "Simulated deployment: deployment view",
+     "term": "OPENING SEQUENCE, PLAN VIEW",
+     "view": "deployment",
+     "params": {},
+     "rect_mm": [
+      32.72,
+      12.26,
+      97.29,
+      19.15
+     ]
+    },
+    {
+     "label": "Interactive hinge section",
+     "term": "STOWED STACKS (+x, -y), SECTION",
+     "view": "drawings",
+     "params": {
+      "tab": "viewer",
+      "cfg": "section",
+      "v": "section_hinge"
+     },
+     "rect_mm": [
+      32.62,
+      104.74,
+      101.25,
+      111.62
+     ]
+    },
+    {
+     "label": "Hinge latch-up rates: deployment view",
+     "term": "HINGE DRIVE AND SIMULATED LATCH",
+     "view": "deployment",
+     "params": {},
+     "rect_mm": [
+      154.45,
+      105.55,
+      244.23,
+      113.41
+     ]
+    }
+   ],
+   "balloons": []
+  }
+ ]
+}

@@ -1,0 +1,452 @@
+{
+ "generated_by": "site/modules/evidence/build_evidence_assets.py",
+ "generated": "2026-12-03 05:15",
+ "tools": [
+  {
+   "name": "Orekit",
+   "version": "13.1.9.0",
+   "how": "orekit_jpype package metadata",
+   "status": "run",
+   "used_for": "numerical propagation, SSO nodal rate, beta angle and eclipse check, ground contacts, NRLMSISE-00 density for the decay",
+   "scripts": [
+    "sim/orbit.py",
+    "sim/orbit_study.py",
+    "sim/contact_study.py",
+    "sim/decay.py"
+   ],
+   "key": "orekit"
+  },
+  {
+   "name": "Geant4",
+   "version": "geant4-11-04-patch-01 [MT]",
+   "how": "geant4_pybind G4Version",
+   "status": "run",
+   "used_for": "dose behind shields and materials, secondary particles; validated against Bethe",
+   "scripts": [
+    "sim/g4_shield.py",
+    "sim/validate_g4.py"
+   ],
+   "key": "geant4"
+  },
+  {
+   "name": "CalculiX (ccx, FreeCAD build)",
+   "version": "2.23",
+   "how": "ccx -v",
+   "status": "run",
+   "used_for": "structural modes, static, random and shock; thermal finite elements of the PCM block, radiator and chain",
+   "scripts": [
+    "sim/struct_ccx.py",
+    "sim/thermal_fe_ccx.py"
+   ],
+   "key": "ccx"
+  },
+  {
+   "name": "CadQuery / OpenCASCADE",
+   "version": "2.8.0 / OCP 7.9.3.1.1",
+   "how": "package metadata",
+   "status": "run",
+   "used_for": "the CAD, STEP and GLB exports, hidden-line drawing exports",
+   "scripts": [
+    "cad/bcs1_cad.py",
+    "cad/bcs1_drawing.py"
+   ],
+   "key": "cadquery"
+  },
+  {
+   "name": "AP-8 / AE-8 trapped radiation (radbelt)",
+   "version": "0.1.8",
+   "how": "package metadata",
+   "status": "run",
+   "used_for": "trapped proton and electron spectra at 560 km",
+   "scripts": [
+    "sim/rad_env.py"
+   ],
+   "key": "radbelt"
+  },
+  {
+   "name": "ITU-R propagation (itur)",
+   "version": "0.4.0",
+   "how": "package metadata",
+   "status": "run",
+   "used_for": "rain and gas attenuation in the link budget",
+   "scripts": [
+    "sim/link_budget.py"
+   ],
+   "key": "itur"
+  },
+  {
+   "name": "gmsh",
+   "version": "4.15.2",
+   "how": "package metadata",
+   "status": "run",
+   "used_for": "finite-element meshes",
+   "scripts": [
+    "sim/struct_model.py"
+   ],
+   "key": "gmsh"
+  },
+  {
+   "name": "Own enthalpy (phase-change) solver",
+   "version": "this study",
+   "how": "sim/pcm.py",
+   "status": "run",
+   "used_for": "PCM melt against the exact Stefan solution; fin pitch sweep; reduced-order model",
+   "scripts": [
+    "sim/pcm.py"
+   ],
+   "key": "pcm"
+  },
+  {
+   "name": "Own two-body and Lambert solver",
+   "version": "this study",
+   "how": "sim/maneuvers.py",
+   "status": "run",
+   "used_for": "Hohmann and Lambert transfers (Curtis algorithm 5.2), checked by an independent numerical integrator",
+   "scripts": [
+    "sim/maneuvers.py"
+   ],
+   "key": "lambert"
+  },
+  {
+   "name": "Own mission simulator",
+   "version": "this study",
+   "how": "sim/mission_sim.py",
+   "status": "run",
+   "used_for": "orbit-by-orbit power, battery, lumped thermal network, GPU cap controller",
+   "scripts": [
+    "sim/mission_sim.py"
+   ],
+   "key": "mission"
+  },
+  {
+   "name": "Own demise and casualty screening model",
+   "version": "this study",
+   "how": "sim/demise_core.py",
+   "status": "run",
+   "used_for": "re-entry trajectory, component heating and ablation, NASA-STD-8719.14B casualty area",
+   "scripts": [
+    "sim/demise_core.py",
+    "sim/demise_validate.py"
+   ],
+   "key": "demise"
+  },
+  {
+   "name": "ANSYS Fluent",
+   "version": null,
+   "how": "",
+   "status": "not available",
+   "used_for": "no result here was run in it",
+   "scripts": [],
+   "key": "fluent"
+  },
+  {
+   "name": "MSC Nastran",
+   "version": null,
+   "how": "",
+   "status": "not available",
+   "used_for": "no result here was run in it; CalculiX stood in",
+   "scripts": [],
+   "key": "nastran"
+  },
+  {
+   "name": "NASA DAS / ORSAT, ESA DRAMA / SCARAB",
+   "version": null,
+   "how": "",
+   "status": "not available",
+   "used_for": "required before any licence application; the demise model is a screening estimate",
+   "scripts": [],
+   "key": "das"
+  },
+  {
+   "name": "ESATAN-TMS or Thermal Desktop",
+   "version": null,
+   "how": "",
+   "status": "not available",
+   "used_for": "the thermal network is drawn in ESATAN style but solved by our own simulator",
+   "scripts": [],
+   "key": "esatan"
+  }
+ ],
+ "figures": [
+  {
+   "file": "fig_cad_exploded.png",
+   "kb": 386,
+   "modified": "2026-12-03 04:40"
+  },
+  {
+   "file": "fig_cad_exploded_v01.png",
+   "kb": 347,
+   "modified": "2026-12-03 03:17"
+  },
+  {
+   "file": "fig_cad_exploded_v02.png",
+   "kb": 358,
+   "modified": "2026-12-03 04:07"
+  },
+  {
+   "file": "fig_cad_threeview.png",
+   "kb": 207,
+   "modified": "2026-12-03 04:40"
+  },
+  {
+   "file": "fig_cad_threeview_v01.png",
+   "kb": 187,
+   "modified": "2026-12-03 03:17"
+  },
+  {
+   "file": "fig_cad_threeview_v02.png",
+   "kb": 183,
+   "modified": "2026-12-03 04:07"
+  },
+  {
+   "file": "fig_compact_1_design_space.png",
+   "kb": 163,
+   "modified": "2026-12-03 04:42"
+  },
+  {
+   "file": "fig_demise_1_trajectory.png",
+   "kb": 263,
+   "modified": "2026-12-03 04:14"
+  },
+  {
+   "file": "fig_demise_2_component_temperatures.png",
+   "kb": 422,
+   "modified": "2026-12-03 04:14"
+  },
+  {
+   "file": "fig_demise_3_survivors.png",
+   "kb": 293,
+   "modified": "2026-12-03 04:14"
+  },
+  {
+   "file": "fig_link_1_contacts.png",
+   "kb": 60,
+   "modified": "2026-12-03 01:45"
+  },
+  {
+   "file": "fig_link_2_budget.png",
+   "kb": 141,
+   "modified": "2026-12-03 03:48"
+  },
+  {
+   "file": "fig_mission_1_worst_day.png",
+   "kb": 255,
+   "modified": "2026-12-03 03:17"
+  },
+  {
+   "file": "fig_mission_2_orbit_cost.png",
+   "kb": 141,
+   "modified": "2026-12-03 03:18"
+  },
+  {
+   "file": "fig_mission_3_optimal_cap.png",
+   "kb": 166,
+   "modified": "2026-12-03 02:52"
+  },
+  {
+   "file": "fig_mission_4_thermal_cycling.png",
+   "kb": 140,
+   "modified": "2026-12-03 03:24"
+  },
+  {
+   "file": "fig_mission_5_pcm_breakeven.png",
+   "kb": 106,
+   "modified": "2026-12-03 03:24"
+  },
+  {
+   "file": "fig_mission_6_sensitivity.png",
+   "kb": 125,
+   "modified": "2026-12-03 03:37"
+  },
+  {
+   "file": "fig_orbit_1_year.png",
+   "kb": 189,
+   "modified": "2026-12-03 03:08"
+  },
+  {
+   "file": "fig_orbit_2_maps.png",
+   "kb": 131,
+   "modified": "2026-12-03 03:08"
+  },
+  {
+   "file": "fig_orbit_3_lifetime.png",
+   "kb": 146,
+   "modified": "2026-12-03 04:04"
+  },
+  {
+   "file": "fig_orbit_4_maneuvers.png",
+   "kb": 132,
+   "modified": "2026-12-03 02:16"
+  },
+  {
+   "file": "fig_pcm_1_base_temperature.png",
+   "kb": 150,
+   "modified": "2026-12-03 01:38"
+  },
+  {
+   "file": "fig_pcm_2_pitch_sweep.png",
+   "kb": 131,
+   "modified": "2026-12-03 01:38"
+  },
+  {
+   "file": "fig_pcm_3_rom.png",
+   "kb": 99,
+   "modified": "2026-12-03 01:47"
+  },
+  {
+   "file": "fig_rad_1_dose_depth.png",
+   "kb": 197,
+   "modified": "2026-12-03 03:07"
+  },
+  {
+   "file": "fig_rad_2_coverage.png",
+   "kb": 210,
+   "modified": "2026-12-03 03:07"
+  },
+  {
+   "file": "fig_rad_3_materials.png",
+   "kb": 105,
+   "modified": "2026-12-03 03:07"
+  },
+  {
+   "file": "fig_rad_4_single_events.png",
+   "kb": 254,
+   "modified": "2026-12-03 03:07"
+  },
+  {
+   "file": "fig_radiator_1_orientation.png",
+   "kb": 228,
+   "modified": "2026-12-03 01:40"
+  },
+  {
+   "file": "fig_radiator_2_orbit_history.png",
+   "kb": 153,
+   "modified": "2026-12-03 01:40"
+  },
+  {
+   "file": "fig_radiator_3_backface.png",
+   "kb": 205,
+   "modified": "2026-12-03 03:58"
+  },
+  {
+   "file": "fig_struct_1_validation.png",
+   "kb": 159,
+   "modified": "2026-12-03 04:40"
+  },
+  {
+   "file": "fig_struct_1_validation_v01.png",
+   "kb": 159,
+   "modified": "2026-12-03 03:17"
+  },
+  {
+   "file": "fig_struct_1_validation_v02.png",
+   "kb": 159,
+   "modified": "2026-12-03 04:07"
+  },
+  {
+   "file": "fig_struct_2_modes.png",
+   "kb": 478,
+   "modified": "2026-12-03 04:40"
+  },
+  {
+   "file": "fig_struct_2_modes_v01.png",
+   "kb": 552,
+   "modified": "2026-12-03 03:17"
+  },
+  {
+   "file": "fig_struct_2_modes_v02.png",
+   "kb": 616,
+   "modified": "2026-12-03 04:07"
+  },
+  {
+   "file": "fig_struct_3_random.png",
+   "kb": 224,
+   "modified": "2026-12-03 04:40"
+  },
+  {
+   "file": "fig_struct_3_random_v01.png",
+   "kb": 227,
+   "modified": "2026-12-03 03:17"
+  },
+  {
+   "file": "fig_struct_3_random_v02.png",
+   "kb": 227,
+   "modified": "2026-12-03 04:07"
+  },
+  {
+   "file": "fig_struct_4_margins.png",
+   "kb": 233,
+   "modified": "2026-12-03 04:40"
+  },
+  {
+   "file": "fig_struct_4_margins_v01.png",
+   "kb": 230,
+   "modified": "2026-12-03 03:17"
+  },
+  {
+   "file": "fig_struct_4_margins_v02.png",
+   "kb": 233,
+   "modified": "2026-12-03 04:07"
+  },
+  {
+   "file": "fig_struct_5_shock.png",
+   "kb": 238,
+   "modified": "2026-12-03 04:40"
+  },
+  {
+   "file": "fig_struct_5_shock_v01.png",
+   "kb": 242,
+   "modified": "2026-12-03 03:17"
+  },
+  {
+   "file": "fig_struct_5_shock_v02.png",
+   "kb": 244,
+   "modified": "2026-12-03 04:07"
+  },
+  {
+   "file": "fig_sys_1_block.png",
+   "kb": 236,
+   "modified": "2026-12-03 04:04"
+  },
+  {
+   "file": "fig_sys_2_thermal.png",
+   "kb": 151,
+   "modified": "2026-12-03 04:04"
+  },
+  {
+   "file": "fig_sys_3_mass.png",
+   "kb": 166,
+   "modified": "2026-12-03 04:04"
+  },
+  {
+   "file": "fig_sys_4_power.png",
+   "kb": 121,
+   "modified": "2026-12-03 04:04"
+  },
+  {
+   "file": "fig_sys_5_compare.png",
+   "kb": 120,
+   "modified": "2026-12-03 04:04"
+  },
+  {
+   "file": "fig_thermalfe_1_validation.png",
+   "kb": 303,
+   "modified": "2026-12-03 04:33"
+  },
+  {
+   "file": "fig_thermalfe_2_pcm_compare.png",
+   "kb": 352,
+   "modified": "2026-12-03 04:33"
+  },
+  {
+   "file": "fig_thermalfe_3_radiator_field.png",
+   "kb": 242,
+   "modified": "2026-12-03 04:33"
+  },
+  {
+   "file": "fig_thermalfe_4_chain_compare.png",
+   "kb": 266,
+   "modified": "2026-12-03 04:33"
+  }
+ ]
+}

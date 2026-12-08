@@ -1,0 +1,15 @@
+v0.5 assembly (550 km, LTAN 13:00, SLEE-V, A1 two-wing array, ThrustMe NPT30-I2 1.5U)
+  [FAIL] 1 v0.4 start reproduces the v0.4 ledger: 69.333 kg vs v04_mass_ledger.json 69.343 kg
+  v0.4 ledger end (500 km, 13:00, SLEE)                                      69.33 kg  (+0.00)
+  S1 550 km, 13:00, SLEE-V; array 10 x 0.48 x 0.648 m                        68.78 kg  (-0.55)
+  S2 radiator re-sized: 0.62 m2 (two leaves 0.40 x 0.775 m)                  68.78 kg  (+0.00)
+  S3 A1 mechanisms: array 5.08 kg, radiator 2.42 kg                          71.99 kg  (+3.21)
+  S4 vault lid joint +0.699 kg                                               72.93 kg  (+0.94)
+  S5 thruster ThrustMe NPT30-I2 1.5U 1.70 kg + bracket 0.10 kg [A]           75.34 kg  (+2.41)
+  S6 separation ring, satellite side (MLB 15 in upper assembly)              76.23 kg  (+0.89)
+  [FAIL] 2 waterfall closes: 69.333 + (+6.895) = 76.228 kg
+  [FAIL] 3 array covers the worst-orbit energy balance: installed 2.488 m2 (10 panels) vs need 3.096 m2 at 550 km, 13:00 (eclipse 35.3 min of 95.6, geometry factor 1.00)
+  [FAIL] 4 die at or below 80.5 C and battery at or above 0.68 over 12 days: Tj max 82.7 C, SoC min 0.687, swing max 35.9 K, tokens 0.501 G/day (0.497 after 0.78 % thruster firing)
+  [FAIL] 5 stowed A1 envelope fits the SpaceX Half plate: 588 x 505 x 1008 mm (height incl. 53.3 mm MLB stack); margins: width +23.7, length +580.4, height -116.6 mm
+FAILED
+exit 1

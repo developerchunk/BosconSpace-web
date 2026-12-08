@@ -1,0 +1,172 @@
+{
+ "source": "sim/demise_validate.py, normal run, captured by site/modules/reentry/build_reentry_assets.py",
+ "exit_status": 1,
+ "n_pass": 26,
+ "n": 27,
+ "checks": [
+  {
+   "passed": true,
+   "label": "US76 layer equations vs number density in the standard's table (38, 60, 70, 80, 85 km)",
+   "detail": "worst relative difference 0.017% vs limit 0.2% (table has 5 significant digits) [table values read from page images]"
+  },
+  {
+   "passed": true,
+   "label": "join at 86 km",
+   "detail": "layer equations vs table density: 6.9578e-06 vs 6.9561e-06 kg/m3, difference 0.025% vs limit 0.3%"
+  },
+  {
+   "passed": true,
+   "label": "transcribed 86 to 150 km table is smooth (no kinks from a mistyped digit)",
+   "detail": "max |second difference of ln n| = 0.0084 per km^2 vs limit 0.0100 (a 3% typo gives about 0.06)"
+  },
+  {
+   "passed": true,
+   "label": "peak deceleration, numerical, gravity off and straight line (the analytic assumptions)",
+   "detail": "value 73.3 g vs analytic 73.3 g (difference 0.001%, limit 0.5%); altitude 37.25 vs 37.24 km (difference 7 m, limit 100 m)"
+  },
+  {
+   "passed": true,
+   "label": "peak deceleration, full dynamics (gravity and curvature on)",
+   "detail": "above the analytic value by less than the first-order gravity bound: value 76.0 g vs analytic 73.3 g: excess 3.68% must lie in (0, 4.90%) [bound from g sin(gamma) t_peak = 110 m/s at t_peak = 23.0 s]; altitude 37.15 vs 37.24 km (difference 96 m, limit 300 m)"
+  },
+  {
+   "passed": true,
+   "label": "Sutton-Graves value against an independent hand calculation (units and exponents)",
+   "detail": "1.8612e+06 W/m2 vs hand 1.8612e+06 W/m2 (rho 1e-4 kg/m3, R 0.1 m, V 7000 m/s)"
+  },
+  {
+   "passed": true,
+   "label": "Knudsen bridge reaches the free-molecular limit at high altitude",
+   "detail": "difference 0.262% vs limit 1% (Kn = 4.1e+04)"
+  },
+  {
+   "passed": true,
+   "label": "Knudsen bridge reaches the continuum limit at low altitude",
+   "detail": "difference 1.191% vs limit 5% (Kn = 4.1e-05)"
+  },
+  {
+   "passed": true,
+   "label": "constant-flux heat-up, no radiation",
+   "detail": "327.778 K vs analytic 327.778 K at t = 0.50 s, limit 0.01 K"
+  },
+  {
+   "passed": true,
+   "label": "time to melt completely = m (cp dT + hf) / (q S)",
+   "detail": "18.80 s vs analytic 18.80 s, limit 1%"
+  },
+  {
+   "passed": true,
+   "label": "radiative equilibrium temperature",
+   "detail": "814.86 K vs analytic 814.86 K, limit 0.5 K"
+  },
+  {
+   "passed": true,
+   "label": "energy closure through melting (in = stored + latent + radiated)",
+   "detail": "imbalance 0.00% of 60.0 kJ in, limit 2% (melted 0.0% of the mass)"
+  },
+  {
+   "passed": true,
+   "label": "Lips sphere 1 (Al 17.3 kg, R 0.125 m)",
+   "detail": "published ORSAT demise at 57.8 km, SCARAB survives with 0.01 kg: model surviving mass 11.4% (limit: published 0% +- 20 points)"
+  },
+  {
+   "passed": true,
+   "label": "Lips sphere 3B (graphite epoxy II)",
+   "detail": "published demises (Fig 14): model surviving mass 0.0% (limit: published 0% +- 20 points), demised at 82.4 km"
+  },
+  {
+   "passed": true,
+   "label": "Lips sphere 12B (graphite epoxy II, solid)",
+   "detail": "published demises (Fig 14): model surviving mass 0.0% (limit: published 0% +- 20 points), demised at 80.5 km"
+  },
+  {
+   "passed": true,
+   "label": "Lips sphere 12A (graphite epoxy I)",
+   "detail": "published survives (Fig 7): model surviving mass 94.2% (limit: published 100% +- 20 points)"
+  },
+  {
+   "passed": true,
+   "label": "Lips sphere 8 (Ti 450 kg, R 0.5 m)",
+   "detail": "published survives (Fig 7): model surviving mass 100.0% (limit: published 100% +- 20 points)"
+  },
+  {
+   "passed": true,
+   "label": "Lips cylinder 8 (Ti 1230 kg, R 0.5 m, L/D 2)",
+   "detail": "published survives (Fig 8): model surviving mass 100.0% (limit: published 100% +- 20 points)"
+  },
+  {
+   "passed": true,
+   "label": "Lips cylinder 10 (Al 12.7 kg, R 0.125 m, L/D 2)",
+   "detail": "published demises (Fig 9): model surviving mass 4.6% (limit: published 0% +- 20 points)"
+  },
+  {
+   "passed": true,
+   "label": "Ostrom case 1 (Ti-6Al-4V sphere 10 kg, D 0.5 m)",
+   "detail": "published survives, all six codes: model surviving mass 100.0% (limit: published 100% +- 20 points)"
+  },
+  {
+   "passed": false,
+   "label": "Ostrom case 2 (316 steel cylinder 10 kg, d 0.1, L 1.7 m)",
+   "detail": "published survives, all six codes: model surviving mass 76.8% (limit: published 100% +- 20 points)"
+  },
+  {
+   "passed": true,
+   "label": "Ostrom case 3 (Al7075 box 28 kg, 0.5 x 0.6 x 0.3 m)",
+   "detail": "published marginal: 4 codes demise, 2 survive with under 20% of the mass: model surviving mass 9.7% (limit: published 10% +- 20 points)"
+  },
+  {
+   "passed": true,
+   "label": "Ostrom case 4 (CFRP flat plate 10 kg, 1 x 2 x 0.03 m)",
+   "detail": "published demises, all six codes: model surviving mass 0.0% (limit: published 0% +- 20 points), demised at 92.8 km"
+  },
+  {
+   "passed": true,
+   "label": "Ostrom case 6 (Al7075 cylinder 371 kg, d 1, L 1 m)",
+   "detail": "published survives, all six codes: model surviving mass 100.0% (limit: published 100% +- 20 points)"
+  },
+  {
+   "passed": true,
+   "label": "Ostrom case 7 (Al7075 box 472 kg, 1 m cube)",
+   "detail": "published survives, all six codes: model surviving mass 100.0% (limit: published 100% +- 20 points)"
+  },
+  {
+   "passed": true,
+   "label": "DA of a 1.00 m2 piece = 2.56 m2",
+   "detail": "2.5600"
+  },
+  {
+   "passed": true,
+   "label": "DA of a 0.04 m2 piece = 0.64 m2",
+   "detail": "0.6400"
+  }
+ ],
+ "stderr_tail": "",
+ "break_run": {
+  "faults": [
+   {
+    "fault": "drag coefficient 30% too high",
+    "newly_failing": 3,
+    "caught": true
+   },
+   {
+    "fault": "convective heating 2x too high",
+    "newly_failing": 3,
+    "caught": true
+   },
+   {
+    "fault": "heat of fusion ignored (x0.01)",
+    "newly_failing": 2,
+    "caught": true
+   },
+   {
+    "fault": "one US76 table entry 3% wrong",
+    "newly_failing": 1,
+    "caught": true
+   }
+  ],
+  "caught": 4,
+  "n": 4,
+  "exit_status": 1,
+  "note": "each fault must turn at least one check that passes normally into a FAIL"
+ }
+}

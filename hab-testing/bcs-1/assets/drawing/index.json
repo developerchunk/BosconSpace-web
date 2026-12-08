@@ -1,0 +1,23 @@
+{
+ "files": [
+  "stowed_front.json",
+  "stowed_side.json",
+  "stowed_top.json",
+  "stowed_iso.json",
+  "deployed_front.json",
+  "deployed_side.json",
+  "deployed_top.json",
+  "deployed_iso.json",
+  "section_vault.json",
+  "section_vault_lid_y0.json",
+  "section_vault_lid_ym55.json",
+  "section_vault_lid_ym45.json",
+  "section_hinge.json",
+  "section_holddown.json",
+  "bom.json"
+ ],
+ "units": "mm",
+ "note": "view x = up x direction; direction points from the object to the viewer",
+ "generated_by": "cad/bcs1_drawing.py",
+ "variant": "default"
+}

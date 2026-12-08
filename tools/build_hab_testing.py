@@ -14,7 +14,8 @@ Pages chosen by Aditya on 2026-11-24: HAB-2, HAB-1 build pages, CAD viewers, gro
 full HAB-1 flight page (private flight data, allowed behind the PIN only). Not included: the
 fundraise deck, the DRDO and ISRO briefs, the restricted-area map. Added 2026-11-30 (Aditya): the
 compute probe P1 3D model (spb-launch/cad/viewer), all three builds; and (Aditya, 2026-11-30) the Red
-Balloon meeting note (spb-launch/red-balloon-note.html, built from docs/18).
+Balloon meeting note (spb-launch/red-balloon-note.html, built from docs/18). Added 2026-12-08 (Aditya): the BCS-1 satellite
+study site (satellite/site), copied by its own script, tools/sync_bcs1_site.py (see SYNCED).
 """
 import html
 import os
@@ -29,6 +30,10 @@ WEB = {".html", ".js", ".css", ".json", ".png", ".jpg", ".jpeg", ".webp", ".svg"
 
 # group, slug, source (a folder, or one .html file), pages in it [(file, title, what it is)]
 MANIFEST = [
+    ("Satellite: BCS-1 concept study", "bcs-1", "satellite/site", [
+        ("index.html", "BCS-1 Mission Explorer",
+         "The satellite study site: the CAD twin in 3D (turn it any way, zoom, pan), deployment, build, orbit and link, thermal, "
+         "compute, end of life, drawings and evidence.")]),
     ("Stratospheric compute: probe P1", "spb-probe-p1", "spb-launch/cad/viewer", [
         ("index.html", "Compute probe P1, Hyderabad build",
          "Two Jetson AGX Thor T5000 in a 1 atm vessel, Galden loops, the radiator fin behind, a 2.02 m2 array at 45 deg on a "
@@ -83,6 +88,11 @@ MANIFEST = [
     ("Ground station", "link-ecg", "link-ecg.html", [
         ("index.html", "Link ECG", "The radio link drawn as a heartbeat.")]),
 ]
+# Copied by their own script instead of copy_folder() and rewrite(): slug -> module with sync(write_index) returning problems.
+# bcs-1 needs absolute references instead of a <base> (it routes by #hash), only the three.js files it imports, and its links
+# out of satellite/site taken out until Aditya OKs the PDFs (tools/sync_bcs1_site.py).
+SYNCED = {"bcs-1": "sync_bcs1_site"}
+
 # Served by middleware.js after the PIN, never a file in git: window.HAB_MAPBOX_TOKEN from the Vercel
 # variable HAB_MAPBOX_TOKEN (GitHub push protection rejected the token in hab1.js, 2026-11-24).
 CONFIG_JS = "/hab-testing/config.js"
@@ -204,7 +214,7 @@ li a:hover{{border-color:var(--fg)}}
 .t{{display:block;font-weight:500;margin-bottom:4px}}.w{{display:block;color:var(--dim);font-size:14px}}
 footer{{color:var(--mute);font-size:13px;margin-top:48px;border-top:1px solid var(--rule);padding-top:16px}}
 </style></head><body><div class="wrap">
-<header><div><h1>HAB testing</h1><p class="sub">Boscon Space internal pages: {n} pages and {npdf} PDFs from HAB-1, HAB-2 and the stratospheric compute probe, the 3D models and the ground station. Private: please do not share these links.</p></div>
+<header><div><h1>HAB testing</h1><p class="sub">Boscon Space internal pages: {n} pages and {npdf} PDFs from HAB-1, HAB-2, the stratospheric compute probe and the BCS-1 satellite study, the 3D models and the ground station. Private: please do not share these links.</p></div>
 <a class="lock" href="/hab-testing/lock">Lock</a></header>
 {''.join(cards)}
 <footer>Built by website/tools/build_hab_testing.py from the BosconSpace repo. Pages are copies; rebuild after a source changes.</footer>
@@ -218,6 +228,9 @@ def main():
     os.makedirs(OUT)
     bad = []
     for g, slug, src, pages in MANIFEST:
+        if slug in SYNCED:
+            bad += __import__(SYNCED[slug]).sync(write_index=False)
+            continue
         s, d = os.path.join(REPO, src), os.path.join(OUT, slug)
         if os.path.isdir(s):
             copy_folder(s, d)
