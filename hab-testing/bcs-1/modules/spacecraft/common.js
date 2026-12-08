@@ -103,7 +103,9 @@ export const CSS = `
 .panel.sc-left, .panel.sc-orbit { border-width: 0 1px 0 0; }
 .panel.sc-insp { border-width: 0 0 1px 1px; }
 .panel.sc-list { border-width: 0 0 0 1px; }
-.panel.sc-orbit { border-top-width: 1px; }
+.panel.sc-orbit { border-top-width: 1px; max-height: 50%; overflow: auto; }
+.panel.sc-orbit h3 { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sc-orbclose { padding: 2px 10px; font-size: 12px; font-weight: 500; }
 .panel.sc-left, .panel.sc-insp, .panel.sc-list, .panel.bd-steps, .panel.bd-right { overflow: auto; }
 .panel.sc-left h2 { font-size: 15px; }
 .sc-note { font-size: 12px; color: var(--dim); margin: 4px 0 8px !important; line-height: 1.45; }

@@ -171,6 +171,9 @@ export async function mount(root, ctx) {
   const orbS = ui.slider({ label: 'Orbit time', min: 0, max: series.t_min.length - 1, step: 0.01, value: 0, fmt: (v) => interp('t_min', v).toFixed(1), unit: 'min', onInput: (v) => { S.orbitI = v; refreshOrbit(); } });
   const orbRead = el('div', { class: 'sc-orbread' });
   const orbPlotHost = el('div', { class: 'sc-orbplot' });
+  // Close: back to material colours and the Sun on +y, which hides this panel (its switches are in the left panel it sits under)
+  orb.querySelector('h3').append(el('button', { class: 'btn sc-orbclose', type: 'button', title: 'Close: material colours, Sun on +y', onclick: () => closeOrbit() }, 'Close'));
+  offs.push(ui.onResize(orb, () => layoutLeft()));
   orb.append(el('div', { class: 'sc-tlrow' }, orbPlay, el('span', { class: 'dim small' }, `doy ${series.doy}, beta ${series.beta_deg.toFixed(1)} deg `, tag('C'), `, period ${period.toFixed(2)} min `, tag('C'))), orbS, orbRead, orbPlotHost);
   let orbPlot = null;
 
@@ -274,10 +277,20 @@ export async function mount(root, ctx) {
     stage.setSun(sunCad, lit);
     ov.setSun(sunCad, lit);
   }
+  function closeOrbit() {
+    S.orbitPlay = false; orbPlay.textContent = 'Play orbit';
+    S.sun = 'design'; sunSeg.set('design'); refreshSun();
+    if (S.mode === 'thermal') setMode('pbr'); else showOrbit();
+  }
+  // the left panel ends where the orbit panel begins (measured after the plot is built; the orbit panel is capped at half the height)
+  function layoutLeft() {
+    const show = orb.style.display !== 'none';
+    left.style.bottom = show ? orb.offsetHeight + 'px' : '0px';
+    left.style.maxHeight = '';
+  }
   function showOrbit() {
     const show = S.mode === 'thermal' || S.sun === 'orbit';
     orb.style.display = show ? '' : 'none';
-    left.style.bottom = show ? orb.offsetHeight + 'px' : '0px';
     if (show && !orbPlot) {
       const X = series.t_min;
       const bands = []; let s0 = null;
@@ -288,8 +301,8 @@ export async function mount(root, ctx) {
         series: [['Tj', '#e5675c'], ['Tc', '#ee9550'], ...(data.mission.thermal_params.pcm_kg > 0 ? [['Tp', '#a48ad2']] : []), ['Tl', '#74a0d4'], ['Tr', '#5cbcb1']].map(([k, c]) => ({ x: X, y: series[k], color: c, label: k, unit: 'C', width: 1.6 })),
         onHover: (xv) => { const i = X.findIndex((t) => t >= xv); if (i >= 0) { S.orbitI = i; orbS.set(i); refreshOrbit(); } },
       });
-      left.style.maxHeight = 'calc(100% - 24px - ' + (orb.offsetHeight + 12) + 'px)';
     }
+    layoutLeft();
   }
   function refreshOrbit() {
     const i = Math.round(S.orbitI);
