@@ -18,6 +18,8 @@ if (BREAK) {
   patch("if (!email.endsWith('@' + DOMAIN)) throw", 'if (false) throw');
   patch('function isAutoReply(msg) {', 'function isAutoReply(msg) { return false;');
   patch("return /^[=+\\-@]/.test(s) ? `'${s}` : s;", 'return s;');
+  if (!page.includes('const timer = setTimeout(')) throw new Error('break target not found: page timer');
+  page = page.replace('const timer = setTimeout(', 'const timer = 0 && setTimeout(');
 }
 const fakesSrc = readFileSync(join(ROOT, 'demo-fakes.js'), 'utf8');
 
@@ -69,6 +71,23 @@ check('page has no unfilled placeholders', !/\/\*CONSOLE_(CSS|JS)\*\//.test(page
 check('page script has no module syntax', !/^\s*(import|export)\s/m.test(page));
 try { new vm.Script(page.slice(page.lastIndexOf('<script>') + 8, page.lastIndexOf('</script>'))); check('page script parses', true); }
 catch (e) { check('page script parses', false, e.message); }
+
+// ---------- the page when Google never answers ----------
+{
+  const scripts = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+  check('page has a separate error catcher before the main script', scripts.length === 2 && /addEventListener\('error'/.test(scripts[0]));
+  const els = {};
+  const el = id => (els[id] ||= { id, hidden: id !== 'boot', textContent: '', value: '', style: {}, addEventListener() {}, focus() {}, innerHTML: '' });
+  const ctx = vm.createContext({
+    document: { getElementById: el, addEventListener() {}, querySelectorAll: () => [], querySelector: () => null },
+    window: { addEventListener() {} }, localStorage: { getItem: () => null, setItem() {} },
+    setTimeout: (f) => { queueMicrotask(f); return 1; }, clearTimeout() {}, console,
+    google: { script: { run: { withSuccessHandler() { return this; }, withFailureHandler() { return this; }, api() { /* never answers */ } } } },
+  });
+  vm.runInContext(scripts[1], ctx);
+  await new Promise(r => setTimeout(r, 50));
+  check('a call Google never answers ends in a message, not "Loading"', /No answer from Google/.test(els.boot?.textContent || ''), els.boot?.textContent);
+}
 
 // ---------- pure rules (from the built server file) ----------
 {

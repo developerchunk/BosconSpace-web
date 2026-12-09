@@ -19,15 +19,22 @@ const ago = ms => {
 const isoDay = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
 // One server call. The server answers a JSON string; { error } becomes a rejected promise.
+// A call that gets no answer is reported instead of waiting forever. Google gives each script run up
+// to 6 minutes; 'me' is instant, so 45 s without an answer means the call never reached the script.
+const WAIT_MS = { me: 45000 };
+const NO_ANSWER = 'No answer from Google. This usually happens when the browser is signed in to more than one Google account: ' +
+  'open this page in a private window signed in only to your @boscon.space account.';
 function call(name, params) {
   return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`${NO_ANSWER} (call: ${name})`)), WAIT_MS[name] || 360000);
     google.script.run
       .withSuccessHandler(text => {
+        clearTimeout(timer);
         let j;
         try { j = JSON.parse(text); } catch { return reject(new Error(`${name}: unreadable answer`)); }
         if (j && j.error) reject(new Error(j.error)); else resolve(j);
       })
-      .withFailureHandler(e => reject(new Error((e && e.message) || String(e))))
+      .withFailureHandler(e => { clearTimeout(timer); reject(new Error((e && e.message) || String(e))); })
       .api(name, params || null);
   });
 }
