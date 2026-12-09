@@ -10,6 +10,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'apps-script', 'outreach');
 const src = f => readFileSync(join(ROOT, 'src', f), 'utf8');
@@ -30,7 +31,10 @@ export function build() {
   // literals (found 2026-12-09). Only whole-line comments and trailing comments may contain "//".
   const risky = client.split('\n').map((l, i) => [i + 1, l]).filter(([, l]) => /\/\//.test(l.replace(/^\s*\/\/.*$/, '').replace(/[;,)}\]]\s+\/\/ .*$/, '')));
   if (risky.length) throw new Error(`page code has "//" outside a comment, which Apps Script would cut: ${risky.map(([n, l]) => `line ${n}: ${l.trim().slice(0, 80)}`).join('; ')}`);
-  const page = fill(fill(src('index.html'), '/*CONSOLE_CSS*/', src('console.css')), '/*CONSOLE_JS*/', client);
+  let page = fill(fill(src('index.html'), '/*CONSOLE_CSS*/', src('console.css')), '/*CONSOLE_JS*/', client);
+  // A short hash of the page, shown in every error message, so a report says which version is running.
+  const stamp = createHash('sha256').update(page).digest('hex').slice(0, 8);
+  page = fill(page, '/*BUILD*/', stamp);
   put('dist/Code.js', server);
   put('dist/Index.html', page);
   put('dist/appsscript.json', src('appsscript.json'));
@@ -60,5 +64,5 @@ window.google = { script: { get run() {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { server, page } = build();
-  console.log(`dist/Code.js ${server.length} chars, dist/Index.html ${page.length} chars, demo/index.html written`);
+  console.log(`dist/Code.js ${server.length} chars, dist/Index.html ${page.length} chars (page ${page.match(/PAGE_BUILD = '(\w+)'/)[1]}), demo/index.html written`);
 }

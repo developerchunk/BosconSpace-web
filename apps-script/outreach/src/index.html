@@ -16,8 +16,8 @@
 
 <p class="boot" id="boot" role="status">Loading your outreach</p>
 <script>/* Any script error, including one that stops the main script from loading, is shown here instead of a page stuck on "Loading". */
-window.addEventListener('error', function (e) { var b = document.getElementById('boot'); if (b) { b.hidden = false; b.textContent = 'The page hit an error: ' + (e.message || e) + '. Send this text to Aditya.'; } });
-window.addEventListener('unhandledrejection', function (e) { var b = document.getElementById('boot'); if (b && !b.hidden) b.textContent = 'The page hit an error: ' + ((e.reason && e.reason.message) || e.reason) + '. Send this text to Aditya.'; });</script>
+window.addEventListener('error', function (e) { var b = document.getElementById('boot'); if (b) { b.hidden = false; b.textContent = 'The page hit an error: ' + (e.message || e) + '. Send this text to Aditya (page /*BUILD*/).'; } });
+window.addEventListener('unhandledrejection', function (e) { var b = document.getElementById('boot'); if (b && !b.hidden) b.textContent = 'The page hit an error: ' + ((e.reason && e.reason.message) || e.reason) + '. Send this text to Aditya (page /*BUILD*/).'; });</script>
 
 <!-- Signed in -->
 <div id="app" class="app" hidden>

@@ -168,8 +168,8 @@ kbd { font: 11px/1 ui-monospace, Menlo, monospace; border: 1px solid var(--rule)
 
 <p class="boot" id="boot" role="status">Loading your outreach</p>
 <script>/* Any script error, including one that stops the main script from loading, is shown here instead of a page stuck on "Loading". */
-window.addEventListener('error', function (e) { var b = document.getElementById('boot'); if (b) { b.hidden = false; b.textContent = 'The page hit an error: ' + (e.message || e) + '. Send this text to Aditya.'; } });
-window.addEventListener('unhandledrejection', function (e) { var b = document.getElementById('boot'); if (b && !b.hidden) b.textContent = 'The page hit an error: ' + ((e.reason && e.reason.message) || e.reason) + '. Send this text to Aditya.'; });</script>
+window.addEventListener('error', function (e) { var b = document.getElementById('boot'); if (b) { b.hidden = false; b.textContent = 'The page hit an error: ' + (e.message || e) + '. Send this text to Aditya (page 88b57910).'; } });
+window.addEventListener('unhandledrejection', function (e) { var b = document.getElementById('boot'); if (b && !b.hidden) b.textContent = 'The page hit an error: ' + ((e.reason && e.reason.message) || e.reason) + '. Send this text to Aditya (page 88b57910).'; });</script>
 
 <!-- Signed in -->
 <div id="app" class="app" hidden>
@@ -420,6 +420,7 @@ const $ = id => document.getElementById(id);
 // Written without two slashes in a row: Apps Script's HtmlService deletes everything after "//" on a
 // line, even inside a string (tools/test_apps_script.mjs checks every page script survives that).
 const GMAIL = 'https:\/\/mail.google.com';
+const PAGE_BUILD = '88b57910';   // filled in by the build: a hash of this page, shown in error messages
 const DAY = 86400000;
 const BATCH = 20;
 const S = { me: null, threads: new Map(), notes: new Map(), meetings: {}, filter: 'active', open: null, sheetUrl: null };
@@ -671,7 +672,7 @@ function bind() {
 
 function fail(message) {
   $('boot').hidden = false;
-  $('boot').textContent = message;
+  $('boot').textContent = `${message} (page ${PAGE_BUILD})`;
 }
 
 async function start() {

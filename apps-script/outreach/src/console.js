@@ -10,6 +10,7 @@ const $ = id => document.getElementById(id);
 // Written without two slashes in a row: Apps Script's HtmlService deletes everything after "//" on a
 // line, even inside a string (tools/test_apps_script.mjs checks every page script survives that).
 const GMAIL = 'https:\/\/mail.google.com';
+const PAGE_BUILD = '/*BUILD*/';   // filled in by the build: a hash of this page, shown in error messages
 const DAY = 86400000;
 const BATCH = 20;
 const S = { me: null, threads: new Map(), notes: new Map(), meetings: {}, filter: 'active', open: null, sheetUrl: null };
@@ -261,7 +262,7 @@ function bind() {
 
 function fail(message) {
   $('boot').hidden = false;
-  $('boot').textContent = message;
+  $('boot').textContent = `${message} (page ${PAGE_BUILD})`;
 }
 
 async function start() {
