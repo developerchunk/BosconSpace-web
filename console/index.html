@@ -2,109 +2,42 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Boscon Outreach Console</title>
 <link rel="icon" href="/assets/favicon-32.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/console/console.css">
+<style>
+:root { --bg: #0a0a0b; --fg: #f3f3f1; --dim: rgba(243, 243, 241, .62); --rule: rgba(243, 243, 241, .18); color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--fg); font: 16px/1.5 Inter, "Helvetica Neue", Helvetica, Arial, sans-serif; }
+main { min-height: 100vh; display: grid; place-items: center; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); }
+.box { max-width: 420px; display: grid; gap: 14px; }
+h1 { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -.02em; }
+p { margin: 0; color: var(--dim); }
+a.btn { justify-self: start; padding: 11px 18px; border-radius: 10px; background: var(--fg); color: var(--bg); font-weight: 500; text-decoration: none; }
+a.btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+</style>
 </head>
 <body>
-
-<!-- Signed out -->
-<main id="signin" class="signin" hidden>
-  <div class="signin-box">
-    <img src="/assets/logo-mark.png" alt="" class="signin-mark" onerror="this.remove()">
+<main>
+  <div class="box">
     <h1>Outreach console</h1>
-    <p>Tracks the emails you send to founders and investors from your @boscon.space account: who replied, who has a meeting, who has not answered, and which addresses bounced.</p>
-    <a class="btn btn-primary" href="/api/console/login">Sign in with Google</a>
-    <p class="fine">Only @boscon.space Workspace accounts. Reads your mail, sets "Outreach/" labels, and keeps notes in a Sheet in your own Drive. It never sends email.</p>
-    <p class="err" id="signin-error" role="alert"></p>
+    <p id="msg">The console runs inside Google Workspace. Sign in with your @boscon.space account when Google asks.</p>
+    <a class="btn" id="go" href="#" hidden>Open the console</a>
   </div>
 </main>
-
-<!-- Signed in -->
-<div id="app" class="app" hidden>
-  <header class="top">
-    <div class="top-in">
-      <div class="brand"><strong>Outreach</strong><span class="who" id="who"></span></div>
-      <div class="top-actions">
-        <label class="since">Since <input type="date" id="since"></label>
-        <button class="btn" id="refresh" type="button">Refresh</button>
-        <a class="btn btn-ghost" id="sheet-link" href="#" target="_blank" rel="noopener" hidden>Notes Sheet</a>
-        <form method="post" action="/api/console/logout"><button class="btn btn-ghost" type="submit">Sign out</button></form>
-      </div>
-    </div>
-    <div class="progress" id="progress" hidden><span id="progress-bar"></span></div>
-  </header>
-
-  <main class="wrap">
-    <section class="summary" id="summary" aria-label="Counts by status"></section>
-
-    <section class="due" id="due" hidden>
-      <h2>Follow up now</h2>
-      <div id="due-list"></div>
-    </section>
-
-    <div class="filters">
-      <input type="search" id="q" placeholder="Search name, company, address or subject" aria-label="Search">
-      <select id="type-filter" aria-label="Contact type">
-        <option value="">All types</option><option>VC</option><option>Angel</option><option>Founder</option><option>Accelerator</option><option>Partner</option><option>Other</option>
-      </select>
-      <select id="sort" aria-label="Sort">
-        <option value="activity">Latest activity</option><option value="waiting">Longest waiting</option><option value="sent">First sent</option>
-      </select>
-      <select id="nudge" aria-label="When to follow up">
-        <option value="3">Nudge after 3 business days</option><option value="5" selected>Nudge after 5 business days</option>
-        <option value="7">Nudge after 7 business days</option><option value="10">Nudge after 10 business days</option>
-      </select>
-    </div>
-
-    <p class="note" id="status-line" role="status"></p>
-
-    <div class="table-wrap">
-      <table class="list">
-        <thead><tr><th>Contact</th><th>Subject</th><th>Status</th><th class="num">Last activity</th><th>Next step</th></tr></thead>
-        <tbody id="rows"></tbody>
-      </table>
-    </div>
-    <p class="empty" id="empty" hidden></p>
-    <p class="fine keys">Keys: <kbd>/</kbd> search, <kbd>j</kbd> <kbd>k</kbd> move, <kbd>Enter</kbd> open, <kbd>Esc</kbd> close, <kbd>r</kbd> refresh.</p>
-  </main>
-
-  <!-- Thread detail -->
-  <aside class="drawer" id="drawer" hidden aria-labelledby="d-subject">
-    <div class="drawer-in">
-      <div class="drawer-head">
-        <button class="btn btn-ghost" id="d-close" type="button" aria-label="Close">Close</button>
-        <a class="btn" id="d-gmail" href="#" target="_blank" rel="noopener">Open in Gmail</a>
-      </div>
-      <h2 id="d-subject"></h2>
-      <p class="d-to" id="d-to"></p>
-
-      <div class="status-pick" id="d-status" role="group" aria-label="Status"></div>
-      <p class="fine" id="d-auto"></p>
-
-      <form class="notes" id="d-notes">
-        <div class="grid2">
-          <label>Name<input id="n-contact" autocomplete="off"></label>
-          <label>Company<input id="n-company" autocomplete="off"></label>
-          <label>Type<select id="n-type"><option></option><option>VC</option><option>Angel</option><option>Founder</option><option>Accelerator</option><option>Partner</option><option>Other</option></select></label>
-          <label>Follow up on<input type="date" id="n-follow"></label>
-        </div>
-        <label>Next step<input id="n-next" autocomplete="off" placeholder="Send deck, intro call, wait for partner meeting"></label>
-        <label>Notes<textarea id="n-notes" rows="5"></textarea></label>
-        <div class="row"><button class="btn btn-primary" type="submit">Save notes</button><span class="fine" id="n-saved" role="status"></span></div>
-      </form>
-
-      <h3>Conversation</h3>
-      <ol class="msgs" id="d-msgs"></ol>
-    </div>
-  </aside>
-</div>
-
-<script src="/console/console.js" type="module"></script>
+<script>
+// The Apps Script web app's URL ("Deploy, Manage deployments", ends in /exec). Set it once after the
+// first deployment; see website/README.md. Until then this page says the console is not set up.
+const CONSOLE_URL = '';
+const go = document.getElementById('go');
+if (/^https:\/\/script\.google\.com\/(a\/macros\/boscon\.space|macros)\/s\/[\w-]+\/exec$/.test(CONSOLE_URL)) {
+  go.href = CONSOLE_URL;
+  go.hidden = false;
+  location.replace(CONSOLE_URL);
+} else {
+  document.getElementById('msg').textContent = 'The outreach console is not set up yet.';
+}
+</script>
 </body>
 </html>

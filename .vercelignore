@@ -4,3 +4,5 @@ tools/
 # taken down from public, kept in the repo
 jetbrains/
 kotlin/
+# outreach console: an Apps Script project, deployed to Google, not to Vercel
+apps-script/

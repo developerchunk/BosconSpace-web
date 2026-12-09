@@ -3,14 +3,11 @@
 //
 //   node website/tools/dev_server.mjs [port]     (PIN and secret from the environment or website/.env.local)
 //
-// Also runs the outreach console's functions: /api/console/<name> -> api/console/<name>.js, calling the
-// default export's fetch(request), the entry Vercel's Node runtime calls. Files and folders starting with _ are not routes.
-//
 // For local testing only; use a throwaway PIN here, never the production one.
 import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { join, dirname, extname, normalize } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import middleware, { config } from '../middleware.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -31,9 +28,7 @@ async function file(p) { try { return (await stat(p)).isFile() ? p : null; } cat
 
 async function send(res, r) {
   const headers = {};
-  r.headers.forEach((v, k) => { if (k !== 'set-cookie') headers[k] = v; });
-  const cookies = r.headers.getSetCookie();                  // several Set-Cookie headers stay separate
-  if (cookies.length) headers['set-cookie'] = cookies;
+  r.headers.forEach((v, k) => { headers[k] = v; });
   res.writeHead(r.status, headers);
   res.end(Buffer.from(await r.arrayBuffer()));
 }
@@ -43,18 +38,6 @@ http.createServer(async (req, res) => {
   let path = decodeURIComponent(url.pathname);
   if (path.length > 1 && path.endsWith('/')) { res.writeHead(308, { Location: path.slice(0, -1) + url.search }); return res.end(); }
   if (path.endsWith('.html')) { res.writeHead(308, { Location: path.slice(0, -5).replace(/\/index$/, '') + url.search }); return res.end(); }
-  if (path.startsWith('/api/')) {
-    const rel = path.slice(5);
-    const mod = /^[a-z0-9-]+(\/[a-z0-9-]+)*$/.test(rel) && !rel.split('/').some(p => p.startsWith('_'))
-      && await file(join(ROOT, 'api', rel + '.js'));
-    const fn = mod && (await import(pathToFileURL(mod).href)).default?.fetch;   // the same entry Vercel calls
-    if (!fn) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('404'); }
-    const body = ['GET', 'HEAD'].includes(req.method) ? undefined : await new Promise(ok => {
-      const c = []; req.on('data', d => c.push(d)); req.on('end', () => ok(Buffer.concat(c)));
-    });
-    try { return send(res, await fn(new Request(url, { method: req.method, headers: req.headers, body }))); }
-    catch (e) { console.error(e); res.writeHead(500, { 'Content-Type': 'text/plain' }); return res.end('500'); }
-  }
   if (gated(path)) {
     const body = ['GET', 'HEAD'].includes(req.method) ? undefined : await new Promise(ok => {
       const c = []; req.on('data', d => c.push(d)); req.on('end', () => ok(Buffer.concat(c)));
@@ -68,4 +51,4 @@ http.createServer(async (req, res) => {
   if (!hit) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('404'); }
   res.writeHead(200, { 'Content-Type': TYPES[extname(hit)] || 'application/octet-stream' });
   res.end(await readFile(hit));
-}).listen(PORT, '127.0.0.1', () => console.log(`site with the PIN gate on http://localhost:${PORT}/hab-testing, console on /console`));
+}).listen(PORT, '127.0.0.1', () => console.log(`site with the PIN gate on http://localhost:${PORT}/hab-testing`));

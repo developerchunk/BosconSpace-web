@@ -52,13 +52,7 @@ a { color: inherit; }
 .fine { color: var(--mute); font-size: 12px; }
 .err { color: var(--s-bounced); min-height: 1.5em; }
 
-/* signed out */
-.signin { min-height: 100vh; display: grid; place-items: center; padding: 24px var(--gutter-r) 24px var(--gutter-l); }
-.signin-box { max-width: 420px; display: grid; gap: 16px; }
-.signin-mark { width: 40px; height: auto; }
-.signin h1 { font-size: 28px; }
-.signin p { color: var(--dim); margin: 0; }
-.signin .btn-primary { justify-self: start; padding: 11px 18px; font-size: 15px; }
+.boot { padding: 40px var(--gutter-r) 40px var(--gutter-l); color: var(--dim); }
 
 /* toolbar */
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }

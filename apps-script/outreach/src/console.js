@@ -1,9 +1,10 @@
-// Outreach console, browser side. Talks only to /api/console/*, never to Google directly.
+// Outreach console, browser side. Runs inside the Apps Script web app and talks to the server only
+// through google.script.run -> api(name, params) in Code.js.
 //
-// Sync: /threads lists outreach thread ids with Gmail's historyId; only threads whose historyId changed
-// since the last visit are re-read through /details (in batches), so a refresh costs a few calls.
-// The cache is this browser's localStorage, per signed-in user; Sign out does not clear it, Clear cache does.
-import { STATUS_ORDER, STATUS_NAMES, effectiveStatus, followUpDue } from './rules.js';
+// Sync: 'threads' lists thread ids with a change key (message count and last message time); only
+// threads whose key changed since the last visit are re-read through 'details' (in batches), so a
+// refresh costs a few calls. The cache is this browser's localStorage, per signed-in user.
+// rules.js is placed before this file by the build (tools/build_apps_script.mjs).
 
 const $ = id => document.getElementById(id);
 const DAY = 86400000;
@@ -17,14 +18,18 @@ const ago = ms => {
 };
 const isoDay = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
-async function call(path, body) {
-  const r = await fetch(`/api/console/${path}`, body === undefined ? { credentials: 'same-origin' } : {
-    method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Console': '1' }, body: JSON.stringify(body),
+// One server call. The server answers a JSON string; { error } becomes a rejected promise.
+function call(name, params) {
+  return new Promise((resolve, reject) => {
+    google.script.run
+      .withSuccessHandler(text => {
+        let j;
+        try { j = JSON.parse(text); } catch { return reject(new Error(`${name}: unreadable answer`)); }
+        if (j && j.error) reject(new Error(j.error)); else resolve(j);
+      })
+      .withFailureHandler(e => reject(new Error((e && e.message) || String(e))))
+      .api(name, params || null);
   });
-  const j = await r.json().catch(() => ({}));
-  if (r.status === 401) { showSignin('Your session ended. Sign in again.'); throw new Error('signed out'); }
-  if (!r.ok) throw new Error(j.error || `${path}: HTTP ${r.status}`);
-  return j;
 }
 
 // ---------- cache ----------
@@ -54,7 +59,7 @@ async function sync() {
     const listed = [];
     let pageToken = '';
     do {
-      const p = await call(`threads?${new URLSearchParams({ since, ...(pageToken ? { pageToken } : {}) })}`);
+      const p = await call('threads', { since, pageToken: pageToken || null });
       listed.push(...p.threads);
       pageToken = p.nextPageToken || '';
       status(`Listing sent threads: ${listed.length}`);
@@ -64,7 +69,7 @@ async function sync() {
     for (const id of [...S.threads.keys()]) if (!keep.has(id)) S.threads.delete(id);
     const stale = listed.filter(t => S.threads.get(t.id)?.historyId !== t.historyId).map(t => t.id);
 
-    const [notes, meetings] = await Promise.all([call('notes'), call(`meetings?${new URLSearchParams({ since })}`)]);
+    const [notes, meetings] = await Promise.all([call('notes', {}), call('meetings', { since })]);
     S.notes = new Map(notes.notes.map(n => [n.threadId, n]));
     S.sheetUrl = notes.sheetUrl;
     S.meetings = meetings.byEmail || {};
@@ -83,7 +88,7 @@ async function sync() {
     const n = [...S.threads.values()].filter(t => t.outreach).length;
     status(`${n} outreach threads since ${new Date(since).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}. ${stale.length} re-read, ${listed.length - stale.length} unchanged. Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`);
   } catch (e) {
-    if (e.message !== 'signed out') status(`Refresh failed: ${e.message}`, true);
+    status(`Refresh failed: ${e.message}`, true);
   } finally {
     $('refresh').disabled = false; progress(0, 0); render();
   }
@@ -95,7 +100,7 @@ async function persistAutoStatuses() {
   const todo = [...S.threads.values()].filter(t => t.outreach && statusOf(t) !== t.labelStatus);
   for (const t of todo) {
     try { await call('status', { threadId: t.id, status: statusOf(t) }); t.labelStatus = statusOf(t); }
-    catch (e) { if (e.message === 'signed out') throw e; }
+    catch (e) { status(`Could not update the Gmail label for one thread: ${e.message}`, true); }
   }
 }
 
@@ -244,19 +249,16 @@ function bind() {
   });
 }
 
-function showSignin(error) {
-  $('app').hidden = true; $('signin').hidden = false;
-  $('signin-error').textContent = error || '';
+function fail(message) {
+  $('boot').hidden = false;
+  $('boot').textContent = message;
 }
 
 async function start() {
-  const err = new URLSearchParams(location.search).get('error');
-  if (err) history.replaceState(null, '', '/console');
-  const r = await fetch('/api/console/me', { credentials: 'same-origin' });
-  if (!r.ok) return showSignin(err || (r.status === 503 ? 'The console is not configured on this deployment yet.' : ''));
-  S.me = await r.json();
+  try { S.me = await call('me'); }
+  catch (e) { return fail(e.message); }
   $('who').textContent = S.me.email;
-  $('signin').hidden = true; $('app').hidden = false;
+  $('boot').hidden = true; $('app').hidden = false;
   const since = loadCache();
   $('since').value = since || isoDay(new Date(Date.now() - 90 * DAY));
   try { const v = localStorage.getItem('bcs-outreach:nudge'); if (v) $('nudge').value = v; } catch {}

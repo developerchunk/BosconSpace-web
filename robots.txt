@@ -6,7 +6,6 @@ Allow: /
 Disallow: /hab-testing
 Disallow: /hab-testing/
 Disallow: /console
-Disallow: /api/
 
 # AI search and assistant crawlers, explicitly allowed
 User-agent: GPTBot
@@ -31,6 +30,5 @@ Allow: /
 Disallow: /hab-testing
 Disallow: /hab-testing/
 Disallow: /console
-Disallow: /api/
 
 Sitemap: https://boscon.space/sitemap.xml
