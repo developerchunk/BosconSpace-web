@@ -78,7 +78,9 @@ export function isAutoReply(msg) {
 
 // ---------- one thread ----------
 // thread: Gmail threads.get (format=metadata). me: the signed-in address. domain: 'boscon.space'.
-// Returns the summary the console shows, or { id, outreach: false } for threads that are not outreach.
+// Returns the summary the console shows, or { id, outreach: false } for threads it does not track.
+// Tracked: threads you started to an outside address (direction 'out'), and threads an outside person
+// started that you answered (direction 'in'). Automated mail that you answered does not count.
 export function classify(thread, me, domain) {
   const inDomain = email => email.endsWith('@' + domain);
   const msgs = (thread.messages || []).filter(m => !(m.labelIds || []).includes('DRAFT'))
@@ -89,8 +91,15 @@ export function classify(thread, me, domain) {
   const fromOf = m => parseAddresses(header(m, 'From'))[0] || { name: '', email: '' };
   const ours = m => (m.labelIds || []).includes('SENT') || inDomain(fromOf(m).email) || fromOf(m).email === me;
   const first = msgs[0];
-  if (!ours(first)) return base;                                 // someone else started it
   const contacts = new Map();
+  let direction = 'out';
+  if (!ours(first)) {
+    // They started it: track it only if a person outside the domain wrote it and you answered.
+    const f = fromOf(first);
+    if (inDomain(f.email) || isBounce(first) || isAutoReply(first) || !msgs.some(ours)) return base;
+    direction = 'in';
+    contacts.set(f.email, f);
+  }
   for (const a of [...parseAddresses(header(first, 'To')), ...parseAddresses(header(first, 'Cc'))]) {
     if (!inDomain(a.email) && a.email !== me) contacts.set(a.email, a);
   }
@@ -109,7 +118,8 @@ export function classify(thread, me, domain) {
   const replies = out.filter(m => m.human);
   const bounces = out.filter(m => m.flag === 'bounce');
   let detected = 'waiting', detectReason = `${out.filter(m => m.ours).length} sent, no reply`;
-  if (replies.length) { detected = 'replied'; detectReason = `${replies.length} repl${replies.length === 1 ? 'y' : 'ies'} from outside ${domain}`; }
+  if (direction === 'in') { detected = 'replied'; detectReason = `they wrote first; ${replies.length} message${replies.length === 1 ? '' : 's'} from outside ${domain}`; }
+  else if (replies.length) { detected = 'replied'; detectReason = `${replies.length} repl${replies.length === 1 ? 'y' : 'ies'} from outside ${domain}`; }
   else if (bounces.length) {
     detected = 'bounced';
     const failed = msgs.filter(isBounce).map(m => header(m, 'X-Failed-Recipients')).filter(Boolean).join(', ');
@@ -117,7 +127,7 @@ export function classify(thread, me, domain) {
   }
   const lastHumanOrOurs = [...out].reverse().find(m => m.ours || m.human);
   return {
-    ...base, outreach: true, labelStatus, detected, detectReason,
+    ...base, outreach: true, direction, labelStatus, detected, detectReason,
     subject: header(first, 'Subject').replace(/^\s*((re|fwd?|aw|wg)\s*:\s*)+/i, ''),
     contacts: [...contacts.values()],
     firstSentAt: out[0].at,
@@ -127,6 +137,77 @@ export function classify(thread, me, domain) {
     messageCount: out.length,
     messages: out.map(({ human, ...m }) => m),
   };
+}
+
+// ---------- applications made through platforms ----------
+// An application leaves a confirmation email from the platform. Only phrases an organisation sends
+// when it receives an application count, so a candidate applying to Boscon is not mistaken for one.
+export const APP_STATUS_NAMES = { submitted: 'Submitted', advancing: 'In progress', accepted: 'Accepted', rejected: 'Rejected' };
+const APPLIED = /(thank(s| you) for (applying|your application|submitting your application|your submission)|we('ve| have) received your (application|submission)|(application|submission) (has been |was )?(received|submitted|confirmed)|your application (to|for) [^.\n]{2,80} (has been|was) (received|submitted)|successfully (submitted|applied)|application confirmation)/i;
+const ACCEPTED = /(congratulations|we('re| are) (thrilled|excited|delighted|pleased|happy) to (offer|accept|invite you to join|welcome)|you('ve| have) been (accepted|selected)|welcome to (the )?(cohort|batch|programme|program|fellowship))/i;
+const REJECTED = /(unfortunately|we regret|regret to (inform|tell|let)|not (be )?(moving|able to move|going to move) forward|won't be moving forward|will not be (moving forward|proceeding)|not (been )?selected|decided not to|unable to (offer|accept|move)|did(n't| not) make it|not a fit|cannot offer)/i;
+const ADVANCING = /(interview|next (round|stage|step)|shortlist|short-list|schedule (a|an) (call|chat|meeting)|book a (time|slot|call)|calendly\.com|invite you to (a call|pitch|present|meet)|(second|final) round)/i;
+
+// Email-form and sending services shared by many programmes: a later email from the same domain may be
+// about something else, so for these only the confirmation's own thread counts as an update.
+export const SHARED_SENDERS = ['typeform.com', 'airtable.com', 'google.com', 'jotform.com', 'tally.so', 'hubspot.com', 'hsforms.com',
+  'formstack.com', 'wufoo.com', 'smapply.io', 'smapply.org', 'f6s.com', 'gust.com', 'submittable.com', 'zoho.com', 'zohoforms.com',
+  'surveymonkey.com', 'fillout.com', 'paperform.co', 'notion.so', 'mailchimp.com', 'sendgrid.net', 'mailgun.org', 'gmail.com', 'outlook.com', 'yahoo.com'];
+export const senderDomain = email => String(email || '').split('@')[1] || '';
+export const isSharedSender = email => SHARED_SENDERS.some(d => senderDomain(email) === d || senderDomain(email).endsWith('.' + d));
+
+export function isApplicationConfirmation(subject, body, fromEmail, domain) {
+  if (!fromEmail || String(fromEmail).endsWith('@' + domain)) return false;
+  return APPLIED.test(`${subject || ''}\n${String(body || '').slice(0, 3000)}`);
+}
+
+// One update email: what it says about the application, or null when it says nothing new.
+// A rejection often opens politely, so it is checked before acceptance.
+export function applicationSignal(subject, body) {
+  const text = `${subject || ''}\n${String(body || '').slice(0, 4000)}`;
+  const hit = (re, status) => { const m = text.match(re); return m ? { status, reason: `"${m[0].slice(0, 60)}"` } : null; };
+  return hit(REJECTED, 'rejected') || hit(ACCEPTED, 'accepted') || hit(ADVANCING, 'advancing');
+}
+
+// "Thank you for applying to Orbit Accelerator" -> "Orbit Accelerator"
+export function programName(subject) {
+  const s = String(subject || '').replace(/^\s*((re|fwd?)\s*:\s*)+/i, '').trim();
+  const m = s.match(/(?:application|submission)\s+(?:received|confirmation|confirmed|submitted)\s*[-:|]\s*(?:the\s+)?(.{2,80})$/i)
+    || s.match(/(?:applying|application|applied|submission)\s+(?:to|for|with)\s+(?:the\s+)?(.{2,80}?)(?:\s*[-:|!.]|\s+has\s|\s+was\s|$)/i);
+  return (m ? m[1] : s).replace(/["']/g, '').trim() || '(no subject)';
+}
+
+// confirm: { id, at, subject, body, from: { name, email } }; updates: later messages about it, any order.
+export function summarizeApplication(confirm, updates) {
+  let status = 'submitted', statusReason = 'confirmation received', last = confirm;
+  for (const u of [...updates].sort((a, b) => a.at - b.at)) {
+    if (u.at <= confirm.at) continue;
+    const sig = applicationSignal(u.subject, u.body);
+    if (sig) { status = sig.status; statusReason = sig.reason; }
+    last = u;
+  }
+  return {
+    id: confirm.id, program: programName(confirm.subject), platform: confirm.from.name || senderDomain(confirm.from.email),
+    platformEmail: confirm.from.email, appliedAt: confirm.at, status, statusReason, lastUpdateAt: last.at,
+    lastSnippet: String(last.body || '').replace(/\s+/g, ' ').trim().slice(0, 180), updates: updates.filter(u => u.at > confirm.at).length,
+  };
+}
+
+// ---------- the outreach flow (Sankey) ----------
+// paths: one array of node names per thread, e.g. ['sent', 'delivered', 'replied', 'meeting'].
+// value: threads through each node (a first node counts the threads that start there);
+// links: 'from>to' -> threads that took that step.
+export function flowCounts(paths) {
+  const value = {}, links = {};
+  for (const p of paths) {
+    value[p[0]] = (value[p[0]] || 0) + 1;
+    for (let i = 1; i < p.length; i++) {
+      const key = `${p[i - 1]}>${p[i]}`;
+      links[key] = (links[key] || 0) + 1;
+      value[p[i]] = (value[p[i]] || 0) + 1;
+    }
+  }
+  return { value, links };
 }
 
 // Business days (Monday to Friday) from one time to another, counted in whole days.

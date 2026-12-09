@@ -18,6 +18,8 @@ if (BREAK) {
   patch("if (!email.endsWith('@' + DOMAIN)) throw", 'if (false) throw');
   patch('function isAutoReply(msg) {', 'function isAutoReply(msg) { return false;');
   patch("return /^[=+\\-@]/.test(s) ? `'${s}` : s;", 'return s;');
+  patch('const isSharedSender = email =>', 'const isSharedSender = email => false && ');
+  patch('    value[p[0]] = (value[p[0]] || 0) + 1;\n', '');
   if (!page.includes('const timer = setTimeout(')) throw new Error('break target not found: page timer');
   page = page.replace('const timer = setTimeout(', 'const timer = 0 && setTimeout(');
 }
@@ -41,10 +43,21 @@ const data = () => ({
     { id: T('a9'), messages: [m(2, ME, { to: 'gh@x.example' }), m(2, 'GitHub <noreply@github.com>')] },
     { id: T('aa'), messages: [m(400, ME, { to: 'old@fund.example' })] },          // before the start date
     { id: T('ab'), messages: [m(1, ME, { to: 'draft@fund.example', flags: undefined, draft: true })] },
+    { id: T('ac'), messages: [m(4, 'Updates <noreply@platform.example>'), m(3, ME, { to: 'noreply@platform.example' })] },   // you answered a robot
+    // applications
+    { id: T('b1'), messages: [m(20, 'Orbit <apply@orbit.example>', { subject: 'Thank you for applying to Orbit Accelerator', body: 'We have received your application.' })] },
+    { id: T('b2'), messages: [m(6, 'Orbit <apply@orbit.example>', { subject: 'Next round', body: 'We would like to invite you to an interview.' })] },
+    { id: T('b3'), messages: [m(30, 'Climate Fund <grants@climate.example>', { subject: 'Application received - Climate Grant', body: 'Thanks for your submission.' }),
+      m(9, 'Climate Fund <grants@climate.example>', { subject: 'Re: Application received - Climate Grant', body: 'Unfortunately we will not be moving forward.' })] },
+    { id: T('b4'), messages: [m(15, 'Typeform <notifications@typeform.com>', { subject: 'Thanks for applying to Deep Tech Fellowship', body: 'Your submission has been received.' })] },
+    { id: T('b5'), messages: [m(5, 'Typeform <notifications@typeform.com>', { subject: 'Congratulations', body: 'Congratulations, you have been selected for Other Programme.' })] },
+    { id: T('b6'), messages: [m(3, 'Riya Sen <riya.sen@gmail.com>', { subject: 'Application for design role', body: 'Please find my resume attached; I look forward to your reply.' })] },
   ],
   events: [
     { title: 'Boscon x Priya', start: now + 2 * D, creators: [ME], guests: [{ email: 'priya@angel.example', status: 'YES' }, { email: ME, status: 'OWNER' }] },
     { title: 'Declined', start: now + 3 * D, creators: [ME], guests: [{ email: 'raj@vc.example', status: 'NO' }] },
+    { title: 'Team sync', start: now + 1 * D, creators: [ME], guests: [{ email: 'cofounder@boscon.space', status: 'YES' }, { email: ME, status: 'OWNER' }] },
+    { title: 'Dentist', start: now + 4 * D, allDay: true, creators: [ME] },
   ],
 });
 
@@ -104,6 +117,10 @@ for (const [i, body] of [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(
   check('a calendar meeting makes it Meeting', R.effectiveStatus('waiting', 'waiting', true) === 'meeting');
   check('Passed set by hand survives a new reply', R.effectiveStatus('passed', 'replied', true) === 'passed');
   check('a real reply replaces Bounced', R.effectiveStatus('bounced', 'replied', false) === 'replied');
+  const f = R.flowCounts([['sent', 'delivered', 'replied', 'meeting'], ['sent', 'bounced'], ['inbound', 'replied', 'talking']]);
+  const sources = Object.keys(f.links).map(k => k.split('>')[0]);
+  check('every Sankey band starts at a node that has a size', sources.every(n => f.value[n] > 0), JSON.stringify(f));
+  check('Sankey counts: 2 you started, 1 they started, 2 replied', f.value.sent === 2 && f.value.inbound === 1 && f.value.replied === 2 && f.links['inbound>replied'] === 1, JSON.stringify(f.value));
   // last sent Monday 2 Nov 2026 09:00 UTC; Mon 9 Nov is 5 business days later, Sun 8 Nov is 4
   const s = { awaitingUs: false, messages: [{ ours: true, at: Date.UTC(2026, 10, 2, 9) }] };
   check('follow-up due after 5 business days', R.followUpDue(s, 'waiting', 5, Date.UTC(2026, 10, 9, 12)) === true);
@@ -127,7 +144,7 @@ check('threads lists sent threads since the date, not older ones', listedIds.has
 check('threads carry a change key', list.threads.every(t => /^\d+:\d+$/.test(t.historyId)));
 check('a bad date is refused', Boolean(A.call('threads', { since: '1 Dec' }).error));
 
-const ids = [T('a1'), T('a2'), T('a3'), T('a4'), T('a5'), T('a6'), T('a7'), T('a8'), T('a9')];
+const ids = [T('a1'), T('a2'), T('a3'), T('a4'), T('a5'), T('a6'), T('a7'), T('a8'), T('a9'), T('ac')];
 const det = A.call('details', { ids });
 const by = Object.fromEntries((det.threads || []).map(t => [t.id, t]));
 check('details answered every id', ids.every(i => by[i]), det.error || '');
@@ -137,7 +154,9 @@ check('snippet text survives escaping', by[T('a1')]?.lastSnippet === 'Happy to t
 check('out-of-office answer is not a reply', by[T('a2')]?.detected === 'waiting', by[T('a2')]?.detected);
 check('delivery failure is Bounced', by[T('a3')]?.detected === 'bounced' && /nobody@gone/.test(by[T('a3')]?.detectReason), by[T('a3')]?.detectReason);
 check('delivery delay is not a bounce', by[T('a4')]?.detected === 'waiting', by[T('a4')]?.detected);
-check('thread someone else started is not outreach', by[T('a5')]?.outreach === false);
+check('a thread they started and you answered is tracked as inbound', by[T('a5')]?.outreach === true && by[T('a5')]?.direction === 'in' && by[T('a5')]?.contacts?.[0]?.email === 'pitch@startup.example', JSON.stringify(by[T('a5')]?.direction));
+check('threads you started are marked outbound', by[T('a1')]?.direction === 'out');
+check('a robot you answered is not tracked', by[T('ac')]?.outreach === false);
 check('internal-only thread is not outreach', by[T('a6')]?.outreach === false);
 check('mail sent from an alias counts as yours', by[T('a7')]?.outreach === true && by[T('a7')]?.contacts?.length === 1, JSON.stringify(by[T('a7')]?.contacts));
 check('list mail from them is not a reply', by[T('a8')]?.detected === 'waiting', by[T('a8')]?.detected);
@@ -147,6 +166,21 @@ check('more than 25 ids in one call is refused', Boolean(A.call('details', { ids
 const meet = A.call('meetings', { since });
 check('meetings keyed by outside guests only', meet.byEmail?.['priya@angel.example']?.length === 1 && !meet.byEmail?.[ME], JSON.stringify(meet));
 check('a guest who declined is not a meeting', !meet.byEmail?.['raj@vc.example']);
+check('the calendar lists every event, internal and all-day too, and counts teammates but not you', meet.events?.length === 4 && meet.events.some(e => e.title === 'Team sync' && e.insideGuests === 1 && !e.guests.length) && meet.events.some(e => e.title === 'Dentist' && e.allDay), JSON.stringify(meet.events?.map(e => e.title)));
+check('events carry start, end and outside guests', meet.events?.every(e => e.start && e.end && Array.isArray(e.guests)) && meet.events.find(e => e.title === 'Boscon x Priya').guests.join() === 'priya@angel.example');
+
+const apps = A.call('applications', { since });
+const app = name => (apps.applications || []).find(a => a.program === name);
+check('applications found from confirmation emails', (apps.applications || []).length === 3, apps.error || JSON.stringify(apps.applications?.map(a => a.program)));
+check('a later interview email moves an application to In progress', app('Orbit Accelerator')?.status === 'advancing', JSON.stringify(app('Orbit Accelerator')));
+check('a rejection in the same thread marks it Rejected', app('Climate Grant')?.status === 'rejected', JSON.stringify(app('Climate Grant')));
+check('a shared form service does not mix up programmes', app('Deep Tech Fellowship')?.status === 'submitted', JSON.stringify(app('Deep Tech Fellowship')));
+check('a candidate applying to Boscon is not an application', !(apps.applications || []).some(a => /design/i.test(a.program)));
+A.call('status', { threadId: T('b4'), status: 'ignored' });
+check('hiding an application marks it hidden', A.call('applications', { since }).applications.find(a => a.id === T('b4'))?.ignored === true);
+A.call('status', { threadId: T('b4'), status: 'clear' });
+check('"clear" unhides it and leaves no Outreach label', A.call('applications', { since }).applications.find(a => a.id === T('b4'))?.ignored === false
+  && ![...A.F.data.threads.find(t => t.id === T('b4')).labels].some(n => n.startsWith('Outreach/')));
 
 const labelsOn = id => [...A.F.data.threads.find(t => t.id === id).labels];
 const st = A.call('status', { threadId: T('a1'), status: 'passed' });

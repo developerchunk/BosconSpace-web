@@ -13,8 +13,10 @@ const GMAIL = 'https:\/\/mail.google.com';
 const PAGE_BUILD = '/*BUILD*/';   // filled in by the build: a hash of this page, shown in error messages
 const DAY = 86400000;
 const BATCH = 20;
+const GCAL = 'https:\/\/calendar.google.com';
 const S = { me: null, threads: new Map(), notes: new Map(), meetings: {}, filter: 'active', open: null, sheetUrl: null,
-  loadedSince: null, sort: { key: 'activity', dir: -1 } };
+  loadedSince: null, sort: { key: 'activity', dir: -1 }, view: 'overview', events: [], apps: [],
+  calMonth: null, selDay: null, selEvent: null };
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const ago = ms => {
@@ -49,12 +51,19 @@ const cacheKey = () => `bcs-outreach:${S.me.email}`;
 function loadCache() {
   try {
     const c = JSON.parse(localStorage.getItem(cacheKey()) || 'null');
-    if (c && c.v === 2) { for (const t of c.threads) S.threads.set(t.id, t); return c.since; }
+    if (c && c.v === 2) {
+      for (const t of c.threads) S.threads.set(t.id, t);
+      S.events = c.events || []; S.apps = c.apps || []; S.meetings = c.meetings || {};
+      return c.since;
+    }
   } catch {}
   return null;
 }
 function saveCache() {
-  try { localStorage.setItem(cacheKey(), JSON.stringify({ v: 2, since: S.loadedSince, threads: [...S.threads.values()] })); } catch {}
+  try {
+    localStorage.setItem(cacheKey(), JSON.stringify({ v: 2, since: S.loadedSince, threads: [...S.threads.values()],
+      events: S.events, apps: S.apps, meetings: S.meetings }));
+  } catch {}
 }
 
 // ---------- period ----------
@@ -88,10 +97,13 @@ async function sync() {
     for (const id of [...S.threads.keys()]) if (!keep.has(id)) S.threads.delete(id);
     const stale = listed.filter(t => S.threads.get(t.id)?.historyId !== t.historyId).map(t => t.id);
 
-    const [notes, meetings] = await Promise.all([call('notes', {}), call('meetings', { since })]);
+    status('Reading your calendar and applications');
+    const [notes, meetings, apps] = await Promise.all([call('notes', {}), call('meetings', { since }), call('applications', { since })]);
     S.notes = new Map(notes.notes.map(n => [n.threadId, n]));
     S.sheetUrl = notes.sheetUrl;
     S.meetings = meetings.byEmail || {};
+    S.events = meetings.events || [];
+    S.apps = apps.applications || [];
     $('sheet-link').href = S.sheetUrl; $('sheet-link').hidden = false;
 
     for (let i = 0; i < stale.length; i += BATCH) {
@@ -139,10 +151,12 @@ function dueReason(t) {
 }
 
 // ---------- the outreach flow ----------
-// Each thread follows one path: Sent, then Bounced or Delivered; a delivered thread is Replied (a
-// person answered, or a meeting exists) or No reply; then where it stands now.
+// Each thread follows one path: you wrote first, then Bounced or Delivered; a delivered thread is
+// Replied (a person answered, or a meeting exists) or No reply; then where it stands now. A thread
+// they started goes straight to Replied.
 const FLOW = {
-  sent:      { col: 0, label: 'Sent',          c: 'var(--accent-deep)' },
+  sent:      { col: 0, label: 'You wrote first', c: 'var(--accent-deep)' },
+  inbound:   { col: 0, label: 'They wrote first', c: 'var(--dim)' },
   delivered: { col: 1, label: 'Delivered',     c: 'var(--accent)' },
   bounced:   { col: 1, label: 'Bounced',       c: 'var(--s-bounced)' },
   replied:   { col: 2, label: 'Replied',       c: 'var(--s-replied)' },
@@ -152,8 +166,10 @@ const FLOW = {
   closed:    { col: 3, label: 'Closed',        c: 'var(--s-closed)' },
   passed:    { col: 3, label: 'Passed',        c: 'var(--s-passed)' },
 };
+const isInbound = t => t.direction === 'in';
 function pathOf(t) {
   const s = statusOf(t);
+  if (isInbound(t)) return ['inbound', 'replied', s === 'meeting' || s === 'passed' || s === 'closed' ? s : 'talking'];
   const engaged = t.detected === 'replied' || meetingsFor(t).length > 0 || s === 'replied' || s === 'meeting';
   if (!engaged && (t.detected === 'bounced' || s === 'bounced')) return ['sent', 'bounced'];
   if (!engaged) return ['sent', 'delivered', 'noreply', ...(s === 'passed' || s === 'closed' ? [s] : [])];
@@ -185,32 +201,54 @@ function matchesFilter(t, f) {
   if (f === 'active') return s !== 'ignored';
   if (f === 'due') return Boolean(dueReason(t));
   if (f.startsWith('flow:')) return s !== 'ignored' && pathOf(t).includes(f.slice(5));
+  if (f === 'dir:out') return s !== 'ignored' && !isInbound(t);
+  if (f === 'dir:in') return s !== 'ignored' && isInbound(t);
   return s === f;
 }
 const filterName = f => f === 'active' ? 'All threads' : f === 'due' ? 'Follow up now'
+  : f === 'dir:out' ? 'You wrote first' : f === 'dir:in' ? 'They wrote first'
   : f.startsWith('flow:') ? `${FLOW[f.slice(5)].label} (from the flow)` : STATUS_NAMES[f];
 
 // ---------- render ----------
 function status(text, bad) { $('status-line').textContent = text; $('status-line').style.color = bad ? 'var(--s-bounced)' : ''; }
+
+const VIEWS = { overview: 'Overview', calendar: 'Calendar', applications: 'Applications' };
 
 function render() {
   const days = periodDays();
   const all = periodThreads();
   const live = tracked(all);
   $('range').textContent = `${fmtDay(Date.now() - days * DAY)} to ${fmtDay(Date.now())}`;
+  linkIndex();
 
-  // sidebar
+  // sidebar: views, then conversation filters
+  const soon = S.events.filter(e => Date.parse(e.start) >= Date.now() && Date.parse(e.start) < Date.now() + 7 * DAY).length;
+  const appsOpen = periodApps().filter(a => a.status === 'submitted' || a.status === 'advancing').length;
+  const viewCount = { overview: live.length, calendar: soon, applications: appsOpen };
+  const viewHint = { overview: 'conversations', calendar: 'events in the next 7 days', applications: 'applications still open' };
+  $('views').innerHTML = Object.entries(VIEWS).map(([v, name], i) => `<button class="nav-item" type="button" data-view="${v}" aria-pressed="${S.view === v}" title="${viewCount[v]} ${viewHint[v]} (key ${i + 1})">${name}<b>${viewCount[v]}</b></button>`).join('');
   const counts = Object.fromEntries(STATUS_ORDER.map(k => [k, 0]));
   for (const t of all) counts[statusOf(t)]++;
   const dueCount = live.filter(t => dueReason(t)).length;
-  const navItem = (f, name, n) => `<button class="nav-item" type="button" data-f="${f}" data-s="${f}" aria-pressed="${S.filter === f}"><i class="dot"></i>${name}<b>${n}</b></button>`;
-  $('nav').innerHTML = navItem('active', 'All threads', live.length) + navItem('due', 'Follow up now', dueCount) + '<div class="nav-sep"></div>'
-    + STATUS_ORDER.map(k => navItem(k, STATUS_NAMES[k], counts[k])).join('');
+  const on = f => S.view === 'overview' && S.filter === f;
+  const navItem = (f, name, n) => `<button class="nav-item" type="button" data-f="${f}" data-s="${f}" aria-pressed="${on(f)}"><i class="dot"></i>${name}<b>${n}</b></button>`;
+  $('nav').innerHTML = navItem('active', 'All threads', live.length) + navItem('due', 'Follow up now', dueCount)
+    + navItem('dir:out', 'You wrote first', live.filter(t => !isInbound(t)).length) + navItem('dir:in', 'They wrote first', live.filter(isInbound).length)
+    + '<div class="nav-sep"></div>' + STATUS_ORDER.map(k => navItem(k, STATUS_NAMES[k], counts[k])).join('');
 
-  renderKpis(live, days);
-  renderFlow(live);
-  renderDue(live);
-  renderTable(all);
+  $('view-title').textContent = VIEWS[S.view];
+  for (const v of Object.keys(VIEWS)) $(`view-${v}`).hidden = S.view !== v;
+  if (S.view === 'overview') {
+    renderKpis(live, days);
+    renderFlow(live);
+    renderDue(live);
+    renderMeetings();
+    renderTable(all);
+  } else if (S.view === 'calendar') {
+    renderCalendar();
+  } else {
+    renderApps(days);
+  }
   if (S.open) fillDrawer(S.open, false);
 }
 
@@ -222,11 +260,14 @@ const ICONS = {
 };
 const icon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg>`;
 
+// The four numbers measure your outreach, so they count only threads you started.
 function renderKpis(live, days) {
-  const cur = metrics(live);
+  const outbound = list => list.filter(t => !isInbound(t));
+  const cur = metrics(outbound(live));
+  const inbound = live.filter(isInbound).length;
   // The previous period counts only when Gmail was read back that far.
   const prevOk = S.loadedSince && new Date(S.loadedSince).getTime() <= Date.now() - 2 * days * DAY + DAY;
-  const prev = prevOk ? metrics(tracked(periodThreads(1))) : null;
+  const prev = prevOk ? metrics(outbound(tracked(periodThreads(1)))) : null;
   const vs = `vs previous ${days} days`;
   const delta = (now, before, unit, upIsGood, base) => {
     if (!prev) return `<span class="delta">Earlier period not loaded</span>`;
@@ -240,7 +281,7 @@ function renderKpis(live, days) {
     <div class="kpi-top"><span class="kpi-icon">${icon(k)}</span>${label}</div>
     <div class="kpi-value">${value}</div><div class="kpi-basis">${basis}</div>${d}</article>`;
   $('kpis').innerHTML = [
-    card('sent', 'active', 'Outreach sent', cur.sent, 'threads you started', delta(cur.sent, prev?.sent, '', true, prev?.sent)),
+    card('sent', 'dir:out', 'Outreach sent', cur.sent, `threads you started${inbound ? `; ${inbound} more they started` : ''}`, delta(cur.sent, prev?.sent, '', true, prev?.sent)),
     card('reply', 'replied', 'Reply rate', `${pct(cur.replied, cur.delivered)}%`, `${cur.replied} of ${cur.delivered} delivered`,
       delta(pct(cur.replied, cur.delivered), prev && pct(prev.replied, prev.delivered), ' pts', true, prev?.delivered)),
     card('meet', 'meeting', 'Meetings', cur.meetings, `${pct(cur.meetings, cur.delivered)}% of delivered`, delta(cur.meetings, prev?.meetings, '', true, prev?.delivered)),
@@ -253,13 +294,7 @@ function renderKpis(live, days) {
 function renderFlow(live) {
   const box = $('flow');
   if (!live.length) { box.innerHTML = `<p class="flow-empty">No outreach in this period yet. Pick a longer period or press Refresh.</p>`; return; }
-  const value = {}, links = {};
-  for (const t of live) {
-    const p = pathOf(t);
-    for (let i = 1; i < p.length; i++) { const key = `${p[i - 1]}>${p[i]}`; links[key] = (links[key] || 0) + 1; }
-  }
-  value.sent = live.length;
-  for (const [key, n] of Object.entries(links)) { const to = key.split('>')[1]; value[to] = (value[to] || 0) + n; }
+  const { value, links } = flowCounts(live.map(pathOf));
 
   const W = Math.max(box.clientWidth || 720, 320), right = W < 600 ? 112 : 150, nodeW = 12, pad = 16;
   const H = W < 600 ? 250 : 300;
@@ -344,6 +379,170 @@ function renderTable(all) {
   $('empty').textContent = S.threads.size ? 'Nothing matches these filters.' : 'No outreach threads yet. Pick a longer period or press Refresh.';
 }
 
+// ---------- links between calendar events, conversations and applications ----------
+// An event belongs to a conversation when one of its outside guests (or its organiser) is a contact in
+// that thread, and to an application when a guest shares the programme's own email domain (never a
+// shared form or mailing service, whose domain says nothing about the programme).
+const LINK = { byEmail: new Map(), byDomain: new Map() };
+function linkIndex() {
+  LINK.byEmail = new Map(); LINK.byDomain = new Map();
+  for (const t of S.threads.values()) {
+    if (!t.outreach || statusOf(t) === 'ignored') continue;
+    for (const c of t.contacts || []) if (!LINK.byEmail.has(c.email)) LINK.byEmail.set(c.email, t.id);
+  }
+  for (const a of S.apps) if (!a.ignored && !isSharedSender(a.platformEmail)) LINK.byDomain.set(senderDomain(a.platformEmail), a.id);
+}
+function eventLinks(ev) {
+  const people = [...ev.guests.filter(g => !(ev.declinedBy || []).includes(g)), ev.organiser].filter(Boolean);
+  const thread = people.map(e => LINK.byEmail.get(e)).find(Boolean) || null;
+  const app = people.map(e => LINK.byDomain.get(senderDomain(e))).find(Boolean) || null;
+  return { thread, app };
+}
+function eventKind(ev) {
+  const l = eventLinks(ev);
+  if (l.thread) return 'outreach';
+  if (l.app) return 'application';
+  if (ev.guests.length || (ev.organiser && !ev.organiser.endsWith('@' + S.me.email.split('@')[1]))) return 'outside';
+  return ev.insideGuests > 0 ? 'internal' : 'personal';
+}
+const KIND_NAMES = { outreach: 'Outreach contact', application: 'Application', outside: 'Outside people', internal: 'Team', personal: 'Just you' };
+const declinedByMe = ev => ev.myStatus === 'NO';
+const evTime = ev => ev.allDay ? 'All day' : new Date(ev.start).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+const dayKey = ms => isoDay(new Date(ms));
+const periodApps = () => S.apps.filter(a => a.appliedAt >= Date.now() - periodDays() * DAY);
+
+function evRow(ev) {
+  const k = eventKind(ev);
+  const who = ev.guests.length ? ev.guests.slice(0, 2).join(', ') + (ev.guests.length > 2 ? ` +${ev.guests.length - 2}` : '') : ev.insideGuests > 0 ? 'Team only' : 'No guests';
+  return `<button class="ev-row${declinedByMe(ev) ? ' declined' : ''}${S.selEvent === ev.id ? ' on' : ''}" type="button" data-k="${k}" data-ev="${esc(ev.id)}">
+    <span class="ev-time">${evTime(ev)}</span><span class="ev-title">${esc(ev.title)}</span>
+    <span class="ev-meta">${k === 'outreach' || k === 'application' ? `<span class="tag" data-k="${k}">${KIND_NAMES[k]}</span>` : ''}${esc(who)}</span></button>`;
+}
+function agendaHtml(list, emptyText) {
+  if (!list.length) return `<p class="agenda-none">${esc(emptyText)}</p>`;
+  let html = '', last = '';
+  for (const ev of list) {
+    const d = dayKey(Date.parse(ev.start));
+    if (d !== last) { html += `<p class="agenda-day">${new Date(ev.start).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' })}</p>`; last = d; }
+    html += evRow(ev);
+  }
+  return html;
+}
+const byStart = (a, b) => Date.parse(a.start) - Date.parse(b.start);
+
+// Overview card: the next meetings with outside people, 14 days ahead.
+function renderMeetings() {
+  const next = S.events.filter(e => Date.parse(e.end) >= Date.now() && Date.parse(e.start) < Date.now() + 14 * DAY && !declinedByMe(e)
+    && ['outreach', 'application', 'outside'].includes(eventKind(e))).sort(byStart);
+  $('meet-sub').textContent = next.length ? `${next.length} with outside people in the next 14 days` : '';
+  $('meet-list').innerHTML = agendaHtml(next.slice(0, 5), 'No meetings with outside people in the next 14 days.')
+    + (next.length > 5 ? `<button class="due-more" type="button" data-view="calendar">See all ${next.length} in Calendar</button>` : '');
+}
+
+// ---------- calendar view ----------
+function calFilter(ev) {
+  const show = $('cal-show').value, k = eventKind(ev);
+  return show === 'all' || (show === 'outside' ? k !== 'internal' && k !== 'personal' : k === 'outreach' || k === 'application');
+}
+function renderCalendar() {
+  const now = new Date();
+  if (!S.calMonth) S.calMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const m = S.calMonth;
+  $('cal-month').textContent = m.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  const loadedFrom = S.loadedSince ? new Date(`${S.loadedSince}T00:00:00`).getTime() : Infinity;
+  const loadedTo = Date.now() + 180 * DAY;
+  const evs = S.events.filter(calFilter);
+  const monthEvs = evs.filter(e => { const d = new Date(e.start); return d.getFullYear() === m.getFullYear() && d.getMonth() === m.getMonth(); });
+  $('cal-sub').textContent = `${monthEvs.length} event${monthEvs.length === 1 ? '' : 's'} this month. Read from your calendar ${S.loadedSince ? `from ${fmtDay(loadedFrom)}` : ''} to ${fmtDay(loadedTo)}.`;
+  $('cal-legend').innerHTML = Object.entries(KIND_NAMES).map(([k, n]) => `<span data-k="${k}">${n}</span>`).join('');
+
+  const byDay = new Map();
+  for (const e of evs.sort(byStart)) { const k = dayKey(Date.parse(e.start)); (byDay.get(k) || byDay.set(k, []).get(k)).push(e); }
+  const startOffset = (m.getDay() + 6) % 7;                      // weeks start on Monday
+  const first = new Date(m.getFullYear(), m.getMonth(), 1 - startOffset);
+  const today = dayKey(Date.now());
+  let html = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `<div class="cal-dow">${d}</div>`).join('');
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(first.getFullYear(), first.getMonth(), first.getDate() + i);
+    const key = dayKey(d.getTime());
+    const list = byDay.get(key) || [];
+    const unloaded = d.getTime() + DAY < loadedFrom || d.getTime() > loadedTo;
+    const cls = ['cal-cell', d.getMonth() !== m.getMonth() ? 'out' : '', key === today ? 'today' : '', key === S.selDay ? 'sel' : '', unloaded ? 'unloaded' : ''].filter(Boolean).join(' ');
+    html += `<div class="${cls}" role="gridcell" data-day="${key}" tabindex="0" aria-label="${d.toDateString()}: ${list.length} events${unloaded ? ', not read' : ''}"><span class="cal-num">${d.getDate()}</span>`
+      + list.slice(0, 3).map(e => `<button class="cal-ev${declinedByMe(e) ? ' declined' : ''}" type="button" data-k="${eventKind(e)}" data-ev="${esc(e.id)}" title="${esc(evTime(e))} ${esc(e.title)}">${e.allDay ? '' : esc(evTime(e)) + ' '}${esc(e.title)}</button>`).join('')
+      + (list.length > 3 ? `<span class="cal-more">+${list.length - 3} more</span>` : '') + '</div>';
+  }
+  $('cal-grid').innerHTML = html;
+
+  // side: the chosen day, or the next 14 days
+  const sideList = S.selDay ? (byDay.get(S.selDay) || []) : evs.filter(e => Date.parse(e.end) >= Date.now() && Date.parse(e.start) < Date.now() + 14 * DAY);
+  $('agenda-title').textContent = S.selDay ? new Date(`${S.selDay}T12:00:00`).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }) : 'Next 14 days';
+  $('agenda-sub').textContent = `${sideList.length} event${sideList.length === 1 ? '' : 's'}${S.selDay ? '' : ' coming up'}`;
+  $('agenda').innerHTML = agendaHtml(sideList, S.selDay ? 'Nothing on this day.' : 'Nothing in the next 14 days.');
+  renderEventDetail();
+}
+
+function renderEventDetail() {
+  const ev = S.events.find(e => e.id === S.selEvent);
+  const box = $('event-detail');
+  if (!ev) { box.hidden = true; return; }
+  const k = eventKind(ev), l = eventLinks(ev);
+  const d = new Date(ev.start);
+  const when = ev.allDay ? d.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+    : `${d.toLocaleString([], { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })} to ${new Date(ev.end).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+  const guests = ev.guests.map(g => `${esc(g)}${(ev.declinedBy || []).includes(g) ? ' (declined)' : ''}`).join(', ') || 'none from outside';
+  const app = l.app && S.apps.find(a => a.id === l.app);
+  box.dataset.k = k;
+  box.hidden = false;
+  box.innerHTML = `<h3>${esc(ev.title)}</h3>
+    <dl><dt>When</dt><dd>${esc(when)}${declinedByMe(ev) ? ' (you declined)' : ''}</dd>
+    ${ev.location ? `<dt>Where</dt><dd>${esc(ev.location)}</dd>` : ''}
+    <dt>Organiser</dt><dd>${esc(ev.organiser || 'unknown')}</dd>
+    <dt>Outside</dt><dd>${guests}</dd>
+    <dt>Team</dt><dd>${ev.insideGuests ? `${ev.insideGuests} from boscon.space` : 'none'}</dd>
+    <dt>Kind</dt><dd>${KIND_NAMES[k]}</dd></dl>
+    <div class="row">${l.thread ? `<button class="btn btn-primary small" type="button" data-open-thread="${l.thread}">Open conversation</button>` : ''}
+    ${app ? `<button class="btn small" type="button" data-view="applications">Application: ${esc(app.program)}</button>` : ''}
+    <a class="btn small" href="${GCAL}/calendar/r/day/${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}" target="_blank" rel="noopener">Open day in Google Calendar</a>
+    <button class="btn btn-ghost small" type="button" data-close-event>Close</button></div>`;
+}
+
+// ---------- applications view ----------
+function renderApps(days) {
+  const all = periodApps();
+  const shown = $('app-hidden').checked ? all : all.filter(a => !a.ignored);
+  const live = all.filter(a => !a.ignored);
+  const n = st => live.filter(a => a.status === st).length;
+  const card = (st, label, value, basis) => `<article class="card kpi" data-a="${st}"><div class="kpi-top"><span class="kpi-icon">${icon(st === 'accepted' ? 'meet' : st === 'rejected' ? 'bounce' : st === 'advancing' ? 'reply' : 'sent')}</span>${label}</div>
+    <div class="kpi-value">${value}</div><div class="kpi-basis">${basis}</div></article>`;
+  const decided = n('accepted') + n('rejected');
+  $('app-kpis').innerHTML = [
+    card('submitted', 'Applications', live.length, `found from confirmation emails in the last ${days} days; ${n('submitted')} waiting for an answer`),
+    card('advancing', 'In progress', n('advancing'), 'an interview or next round mentioned'),
+    card('accepted', 'Accepted', n('accepted'), decided ? `${pct(n('accepted'), decided)}% of ${decided} decided` : 'none decided yet'),
+    card('rejected', 'Rejected', n('rejected'), decided ? `${pct(n('rejected'), decided)}% of ${decided} decided` : 'none decided yet'),
+  ].join('');
+  const hidden = all.length - live.length;
+  $('app-sub').textContent = `${shown.length} shown${hidden ? `, ${hidden} hidden` : ''}. Status comes from the latest email about each one.`;
+  $('app-rows').innerHTML = shown.map(a => `<tr data-app="${a.id}"${a.ignored ? ' class="muted-row"' : ''}>
+    <td><div class="c-name">${esc(a.program)}</div><div class="c-sub">${esc(a.platform)} · ${esc(a.platformEmail)}</div></td>
+    <td class="num"><div>${fmtDay(a.appliedAt)}</div><div class="c-sub">${ago(a.appliedAt)}</div></td>
+    <td><span class="chip" data-a="${a.status}"><i class="dot"></i>${APP_STATUS_NAMES[a.status]}</span><div class="c-sub" title="What the status is based on">${esc(a.statusReason)}</div></td>
+    <td class="subj"><div class="c-sub">${a.updates ? `${a.updates} update${a.updates === 1 ? '' : 's'}, latest ${ago(a.lastUpdateAt)}` : 'No update since the confirmation'}</div><div class="clamp2">${esc(a.lastSnippet)}</div></td>
+    <td class="num"><a class="btn small" href="${GMAIL}/mail/u/?authuser=${encodeURIComponent(S.me.email)}#all/${a.id}" target="_blank" rel="noopener">Gmail</a>
+      <button class="btn btn-ghost small" type="button" data-hide-app="${a.id}" data-hidden="${a.ignored}">${a.ignored ? 'Show' : 'Hide'}</button></td></tr>`).join('');
+  $('app-empty').hidden = shown.length > 0;
+  $('app-empty').textContent = 'No applications found in this period. They appear when a platform emails you a confirmation such as "Thanks for applying".';
+}
+
+function setView(v) {
+  if (!VIEWS[v]) return;
+  S.view = v;
+  try { localStorage.setItem('bcs-outreach:view', v); } catch {}
+  render();
+  window.scrollTo(0, 0);
+}
+
 // ---------- drawer ----------
 function fillDrawer(id, resetForm = true) {
   const t = S.threads.get(id);
@@ -381,11 +580,51 @@ function closeDrawer() {
   const id = S.open; S.open = null; $('drawer').hidden = true; $('scrim').hidden = true; render();
   document.querySelector(`tr[data-id="${id}"]`)?.focus?.();
 }
-function setFilter(f) { S.filter = f; render(); }
+function setFilter(f) { S.filter = f; S.view = 'overview'; render(); }
+function showEvent(id) {
+  const ev = S.events.find(e => e.id === id);
+  if (!ev) return;
+  const d = new Date(ev.start);
+  S.selEvent = id; S.selDay = null; S.calMonth = new Date(d.getFullYear(), d.getMonth(), 1);
+  setView('calendar');
+}
 
 // ---------- events ----------
 function bind() {
+  // Buttons anywhere that switch view, open a conversation from an event, or close the event details.
+  document.addEventListener('click', e => {
+    const v = e.target.closest('[data-view]'); if (v) return setView(v.dataset.view);
+    const o = e.target.closest('[data-open-thread]'); if (o) return openThread(o.dataset.openThread);
+    if (e.target.closest('[data-close-event]')) { S.selEvent = null; render(); }
+  });
   $('nav').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) setFilter(b.dataset.f); });
+  $('meet-list').addEventListener('click', e => { const b = e.target.closest('[data-ev]'); if (b) showEvent(b.dataset.ev); });
+  $('cal-grid').addEventListener('click', e => {
+    const ev = e.target.closest('[data-ev]');
+    if (ev) { S.selEvent = ev.dataset.ev; render(); return; }
+    const day = e.target.closest('[data-day]');
+    if (day) { S.selDay = S.selDay === day.dataset.day ? null : day.dataset.day; S.selEvent = null; render(); }
+  });
+  $('cal-grid').addEventListener('keydown', e => {
+    const day = e.target.closest('[data-day]');
+    if (day && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); S.selDay = day.dataset.day; S.selEvent = null; render(); }
+  });
+  $('agenda').addEventListener('click', e => { const b = e.target.closest('[data-ev]'); if (b) { S.selEvent = b.dataset.ev; render(); } });
+  const month = n => { const m = S.calMonth || new Date(); S.calMonth = new Date(m.getFullYear(), m.getMonth() + n, 1); S.selDay = null; render(); };
+  $('cal-prev').addEventListener('click', () => month(-1));
+  $('cal-next').addEventListener('click', () => month(1));
+  $('cal-today').addEventListener('click', () => { S.calMonth = null; S.selDay = null; S.selEvent = null; render(); });
+  $('cal-show').addEventListener('input', render);
+  $('app-hidden').addEventListener('input', render);
+  $('app-rows').addEventListener('click', async e => {
+    const b = e.target.closest('[data-hide-app]');
+    if (!b) return;
+    const a = S.apps.find(x => x.id === b.dataset.hideApp);
+    const hide = !a.ignored;
+    b.disabled = true;
+    try { await call('status', { threadId: a.id, status: hide ? 'ignored' : 'clear' }); a.ignored = hide; saveCache(); render(); }
+    catch (err) { b.disabled = false; status(`Could not ${hide ? 'hide' : 'show'} that application: ${err.message}`, true); }
+  });
   $('kpis').addEventListener('click', e => { const c = e.target.closest('[data-s]'); if (c) setFilter(c.dataset.s); });
   $('flow').addEventListener('click', e => {
     const n = e.target.closest('[data-node]');
@@ -417,7 +656,8 @@ function bind() {
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { if (!$('drawer').hidden) closeDrawer(); else document.activeElement?.blur?.(); return; }
     if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key === '/') { e.preventDefault(); $('q').focus(); }
+    if (e.key === '/') { e.preventDefault(); setView('overview'); $('q').focus(); }
+    if (['1', '2', '3'].includes(e.key)) setView(Object.keys(VIEWS)[Number(e.key) - 1]);
     if (e.key === 'r') sync();
     if (e.key === 'j' || e.key === 'k') {
       const ids = [...document.querySelectorAll('#rows tr[data-id]')].map(tr => tr.dataset.id);
@@ -465,6 +705,7 @@ async function start() {
   try {
     const p = localStorage.getItem('bcs-outreach:period'); if (p) $('period').value = p;
     const v = localStorage.getItem('bcs-outreach:nudge'); if (v) $('nudge').value = v;
+    const view = localStorage.getItem('bcs-outreach:view'); if (VIEWS[view]) S.view = view;
   } catch {}
   bind();
   render();

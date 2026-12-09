@@ -39,7 +39,7 @@ function api(name, params) {
     const me = currentUser_();
     const p = params || {};
     const handlers = { me: () => me, threads: () => listThreads_(p), details: () => threadDetails_(p, me),
-      meetings: () => meetings_(p), status: () => setStatus_(p), notes: () => notes_(p) };
+      meetings: () => meetings_(p, me), applications: () => applications_(p), status: () => setStatus_(p), notes: () => notes_(p) };
     if (!handlers[name]) throw new Error(`unknown call ${name}`);
     return JSON.stringify(handlers[name]());
   } catch (e) {
@@ -126,7 +126,8 @@ function label_(name) {
 // No other label is touched.
 function setStatus_(p) {
   if (!THREAD_ID.test(String(p.threadId || ''))) throw new Error('bad threadId');
-  if (!STATUS_LABELS[p.status]) throw new Error('bad status');
+  // 'clear' removes the thread's Outreach/* label without setting another (used to unhide an application).
+  if (!STATUS_LABELS[p.status] && p.status !== 'clear') throw new Error('bad status');
   const t = GmailApp.getThreadById(p.threadId);
   if (!t) throw new Error('thread not found');
   label_('Outreach');                                    // parent first, so Gmail nests the status labels
@@ -134,26 +135,86 @@ function setStatus_(p) {
     const n = l.getName();
     if (n.startsWith('Outreach/') && n !== STATUS_LABELS[p.status]) t.removeLabel(l);
   }
-  t.addLabel(label_(STATUS_LABELS[p.status]));
+  if (p.status !== 'clear') t.addLabel(label_(STATUS_LABELS[p.status]));
   return { threadId: p.threadId, status: p.status };
 }
 
 // ---------- calendar ----------
-// Events on your default calendar from the date to 180 days ahead, keyed by each outside guest who did
-// not decline, and by an outside organiser.
-function meetings_(p) {
+// Every event on your default calendar from the date to 180 days ahead. Outside guests and organisers
+// are listed so the page can link an event to a conversation or an application; teammates inside the
+// domain (not counting you) are only counted. byEmail keeps the old shape: outside address -> events, for "Meeting".
+const CAL_AHEAD_DAYS = 180;
+const CAL_MAX = 2500;
+function meetings_(p, me) {
   if (!sinceOk_(p.since)) throw new Error('since must be YYYY-MM-DD');
-  const byEmail = {};
-  const events = CalendarApp.getDefaultCalendar().getEvents(new Date(`${p.since}T00:00:00Z`), new Date(Date.now() + 180 * 86400000));
-  for (const ev of events) {
-    const people = ev.getGuestList(true).filter(g => g.getGuestStatus() !== CalendarApp.GuestStatus.NO).map(g => g.getEmail());
-    people.push(...ev.getCreators());
-    for (const e of new Set(people.filter(Boolean).map(x => x.toLowerCase()))) {
-      if (e.endsWith('@' + DOMAIN) || e.endsWith('calendar.google.com')) continue;
-      (byEmail[e] = byEmail[e] || []).push({ summary: ev.getTitle(), start: ev.getStartTime().toISOString() });
+  const byEmail = {}, events = [];
+  const self = String((me && me.email) || '').toLowerCase();
+  const all = CalendarApp.getDefaultCalendar().getEvents(new Date(`${p.since}T00:00:00Z`), new Date(Date.now() + CAL_AHEAD_DAYS * 86400000));
+  for (const ev of all.slice(0, CAL_MAX)) {
+    const guests = ev.getGuestList(true);
+    const outside = [], declined = new Set();
+    let inside = 0;
+    for (const g of guests) {
+      const e = String(g.getEmail() || '').toLowerCase();
+      if (!e) continue;
+      if (e.endsWith('@' + DOMAIN)) { if (e !== self) inside++; continue; }   // teammates, not you
+      if (e.endsWith('calendar.google.com')) continue;
+      if (g.getGuestStatus() === CalendarApp.GuestStatus.NO) declined.add(e);
+      outside.push(e);
     }
+    const organiser = String(ev.getCreators()[0] || '').toLowerCase();
+    const start = ev.getStartTime().toISOString();
+    const item = { id: ev.getId(), title: ev.getTitle() || '(no title)', start, end: ev.getEndTime().toISOString(),
+      allDay: ev.isAllDayEvent(), location: String(ev.getLocation() || '').slice(0, 200), organiser,
+      guests: outside, insideGuests: inside, declinedBy: [...declined], myStatus: String(ev.getMyStatus() || '') };
+    events.push(item);
+    const people = new Set([...outside.filter(e => !declined.has(e)), ...(organiser && !organiser.endsWith('@' + DOMAIN) ? [organiser] : [])]);
+    for (const e of people) (byEmail[e] = byEmail[e] || []).push({ summary: item.title, start });
   }
-  return { byEmail };
+  return { byEmail, events, truncated: all.length > CAL_MAX };
+}
+
+// ---------- applications made through platforms ----------
+// Found from the platform's confirmation email; later emails in that thread, and from the same sender
+// domain unless it is a shared form or mailing service, move the status on. Reads up to APP_MAX
+// candidate threads per call.
+const APP_MAX = 60;
+const APP_UPDATES_MAX = 15;
+const APP_QUERY = '("thank you for applying" OR "thanks for applying" OR "application received" OR "received your application" ' +
+  'OR "your application" OR "submission received" OR "received your submission" OR "application confirmation" OR "successfully submitted")';
+function applications_(p) {
+  if (!sinceOk_(p.since)) throw new Error('since must be YYYY-MM-DD');
+  const after = p.since.replace(/-/g, '/');
+  const found = GmailApp.search(`after:${after} -in:sent -in:chats -from:${DOMAIN} ${APP_QUERY}`, 0, APP_MAX);
+  const apps = new Map();
+  for (const t of found) {
+    const msgs = t.getMessages().filter(m => !m.isInTrash());
+    const first = msgs[0];
+    if (!first) continue;
+    const from = parseAddresses(first.getFrom())[0] || { name: '', email: '' };
+    const body = String(first.getPlainBody() || '');
+    if (!isApplicationConfirmation(first.getSubject(), body, from.email, DOMAIN)) continue;
+    const confirm = { id: t.getId(), at: first.getDate().getTime(), subject: first.getSubject(), body, from };
+    const updates = msgs.slice(1).filter(m => !String(m.getFrom()).toLowerCase().includes('@' + DOMAIN))
+      .map(m => ({ at: m.getDate().getTime(), subject: m.getSubject(), body: String(m.getPlainBody() || '') }));
+    if (!isSharedSender(from.email)) {
+      const day = new Date(confirm.at).toISOString().slice(0, 10).replace(/-/g, '/');
+      for (const u of GmailApp.search(`from:${senderDomain(from.email)} after:${day} -in:sent`, 0, APP_UPDATES_MAX)) {
+        if (u.getId() === t.getId()) continue;
+        for (const m of u.getMessages()) {
+          if (m.getDate().getTime() > confirm.at && senderDomain(addressOf_(m.getFrom())) === senderDomain(from.email)) {
+            updates.push({ at: m.getDate().getTime(), subject: m.getSubject(), body: String(m.getPlainBody() || '') });
+          }
+        }
+      }
+    }
+    const a = summarizeApplication(confirm, updates);
+    a.ignored = t.getLabels().some(l => l.getName() === STATUS_LABELS.ignored);
+    // The same programme confirmed twice (a resubmission): keep the first application.
+    const key = `${senderDomain(from.email)}|${a.program.toLowerCase()}`;
+    if (!apps.has(key) || apps.get(key).appliedAt > a.appliedAt) apps.set(key, a);
+  }
+  return { applications: [...apps.values()].sort((x, y) => y.appliedAt - x.appliedAt), capped: found.length === APP_MAX };
 }
 
 // ---------- notes Sheet ----------

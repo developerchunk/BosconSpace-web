@@ -33,11 +33,19 @@ function makeFakes(data) {
 
   const fromMe = m => (m.from || '').toLowerCase().includes(me) || (data.aliases || []).some(a => (m.from || '').toLowerCase().includes(a));
   const GmailApp = {
+    // Understands the queries the console sends: in:sent, -in:sent, from:domain, -from:domain, quoted phrases.
     search(q, start, max) {
       calls.search++;
       const after = (q.match(/after:(\d{4})\/(\d{2})\/(\d{2})/) || []).slice(1).map(Number);
       const since = after.length ? Date.UTC(after[0], after[1] - 1, after[2]) : 0;
-      const hits = data.threads.filter(t => q.includes('in:sent') && t.messages.some(m => fromMe(m) && !m.draft && m.at >= since))
+      const fromDom = (q.match(/(?:^|\s)from:(\S+)/) || [])[1];
+      const notFrom = (q.match(/-from:(\S+)/) || [])[1];
+      const phrases = [...q.matchAll(/"([^"]+)"/g)].map(m => m[1].toLowerCase());
+      const ok = m => !m.draft && m.at >= since && (!notFrom || !(m.from || '').toLowerCase().includes('@' + notFrom))
+        && (!fromDom || (m.from || '').toLowerCase().includes('@' + fromDom))
+        && (!phrases.length || phrases.some(ph => `${m.subject} ${m.body || ''}`.toLowerCase().includes(ph)));
+      const sent = q.includes('-in:sent') ? m => !fromMe(m) : q.includes('in:sent') ? fromMe : () => true;
+      const hits = data.threads.filter(t => t.messages.some(m => sent(m) && ok(m)))
         .sort((a, b) => Math.max(...b.messages.map(m => m.at)) - Math.max(...a.messages.map(m => m.at)));
       if (max > 500) throw new Error('Argument max cannot be more than 500');
       return hits.slice(start, start + max).map(thread);
@@ -53,7 +61,9 @@ function makeFakes(data) {
   const CalendarApp = {
     GuestStatus,
     getDefaultCalendar: () => ({
-      getEvents: (a, b) => (data.events || []).filter(e => e.start >= a.getTime() && e.start <= b.getTime()).map(e => ({
+      getEvents: (a, b) => (data.events || []).filter(e => e.start >= a.getTime() && e.start <= b.getTime()).map((e, i) => ({
+        getId: () => e.id || `ev${i}@google.com`, getEndTime: () => new Date(e.end || e.start + 3600000), isAllDayEvent: () => Boolean(e.allDay),
+        getLocation: () => e.location || '', getMyStatus: () => e.myStatus || 'OWNER',
         getTitle: () => e.title, getStartTime: () => new Date(e.start), getCreators: () => e.creators || [],
         getGuestList: includeOwner => (e.guests || []).filter(g => includeOwner || g.status !== 'OWNER')
           .map(g => ({ getEmail: () => g.email, getGuestStatus: () => g.status })),
@@ -133,8 +143,25 @@ function demoData() {
       thread('Vikram Das <vikram@founderstudio.example>', 'Founder to founder: power and heat at altitude', [[30, 'me'], [27, 'Vikram Das <vikram@founderstudio.example>', { body: 'Happy to share what we learned. Calendar invite sent.' }]]),
       thread('Maya Chen <maya@lowearth.example>', 'Boscon Space: pre-seed intro', [[3, 'me']]),
       thread('Tom Becker <tom@pragmacap.example>', 'Following up: Boscon Space', [[40, 'me'], [25, 'me'], [24, 'Tom Becker <tom@pragmacap.example>', { body: 'We are going to pass for now, too early for our fund. Keep us posted.' }]]),
+      // They wrote first, and you answered
+      thread(me, 'Saw the HAB-1 flight', [[5, 'Neha Kapoor <neha@seedcapital.example>', { body: 'Saw your HAB-1 flight write-up. We invest in deep tech at pre-seed; would love to learn more.' }], [4, 'me', { body: 'Thanks Neha, happy to share the deck. Does Thursday work for a call?' }]]),
+      // Applications made through platforms (confirmation emails, and later updates)
+      thread(me, 'Thank you for applying to Orbit Accelerator', [[20, 'Orbit Accelerator <apply@orbitaccel.example>', { body: 'We have received your application for the Spring 2027 cohort.' }]]),
+      thread(me, 'Orbit Accelerator: interview invitation', [[6, 'Orbit Accelerator <apply@orbitaccel.example>', { body: 'We would like to invite you to an interview with our partners next week.' }]]),
+      thread(me, 'Thanks for applying to Deep Tech Fellowship', [[15, 'Typeform <notifications@typeform.com>', { body: 'Thanks for applying. Your submission has been received.' }]]),
+      thread(me, 'Application received - Climate Grant 2027', [[35, 'Climate Fund <grants@climatefund.example>', { body: 'Thank you for your application to the Climate Grant 2027.' }], [10, 'Climate Fund <grants@climatefund.example>', { body: 'Unfortunately we will not be moving forward with your application this cycle.' }]]),
     ],
-    events: [{ title: 'Boscon Space x Founder Studio', start: now + 3 * D, creators: [me],
-      guests: [{ email: 'vikram@founderstudio.example', status: 'YES' }, { email: me, status: 'OWNER' }] }],
+    events: [
+      { title: 'Boscon Space x Founder Studio', start: now + 3 * D, creators: [me], location: 'Google Meet',
+        guests: [{ email: 'vikram@founderstudio.example', status: 'YES' }, { email: me, status: 'OWNER' }] },
+      { title: 'Orbit Accelerator partner interview', start: now + 5 * D + 2 * 3600000, creators: ['apply@orbitaccel.example'],
+        guests: [{ email: 'apply@orbitaccel.example', status: 'YES' }, { email: me, status: 'YES' }] },
+      { title: 'Call with Neha (Seed Capital)', start: now + 1 * D + 5 * 3600000, creators: [me],
+        guests: [{ email: 'neha@seedcapital.example', status: 'INVITED' }, { email: me, status: 'OWNER' }] },
+      { title: 'Team sync', start: now + 1 * D, creators: [me], guests: [{ email: 'cofounder@boscon.space', status: 'YES' }, { email: me, status: 'OWNER' }] },
+      { title: 'Team sync', start: now - 6 * D, creators: [me], guests: [{ email: 'cofounder@boscon.space', status: 'YES' }, { email: me, status: 'OWNER' }] },
+      { title: 'Intro with Riya (Northstar)', start: now - 16 * D, creators: [me], guests: [{ email: 'riya@northstar-vc.example', status: 'YES' }] },
+      { title: 'Payload bench test', start: now + 8 * D, allDay: true, creators: [me] },
+    ],
   };
 }

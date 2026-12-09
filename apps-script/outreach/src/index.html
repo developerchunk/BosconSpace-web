@@ -27,21 +27,25 @@ window.addEventListener('unhandledrejection', function (e) { var b = document.ge
       <span class="mark" aria-hidden="true">B</span>
       <div><strong>Boscon Space</strong><span>Outreach console</span></div>
     </div>
-    <nav class="side-nav" aria-label="Show">
-      <p class="side-label">Show</p>
+    <nav class="side-nav" aria-label="Views">
+      <p class="side-label">Views</p>
+      <div id="views"></div>
+    </nav>
+    <nav class="side-nav" aria-label="Conversations">
+      <p class="side-label">Conversations</p>
       <div id="nav"></div>
     </nav>
     <div class="side-foot">
       <a class="side-link" id="sheet-link" href="#" target="_blank" rel="noopener" hidden>Notes Sheet</a>
       <p class="who" id="who"></p>
-      <p class="keys">Keys: <kbd>/</kbd> search <kbd>j</kbd> <kbd>k</kbd> move <kbd>Enter</kbd> open <kbd>Esc</kbd> close <kbd>r</kbd> refresh</p>
+      <p class="keys">Keys: <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> views <kbd>/</kbd> search <kbd>j</kbd> <kbd>k</kbd> move <kbd>Enter</kbd> open <kbd>Esc</kbd> close <kbd>r</kbd> refresh</p>
     </div>
   </aside>
 
   <main class="main">
     <header class="head">
       <div>
-        <h1>Overview</h1>
+        <h1 id="view-title">Overview</h1>
         <p class="sub" id="status-line" role="status"></p>
       </div>
       <div class="head-tools">
@@ -57,15 +61,17 @@ window.addEventListener('unhandledrejection', function (e) { var b = document.ge
       <div class="progress" id="progress" hidden><span id="progress-bar"></span></div>
     </header>
 
+    <div class="view" id="view-overview">
     <section class="kpis" id="kpis" aria-label="Totals for the period"></section>
 
     <section class="hero">
       <article class="card flow-card">
         <div class="card-head">
-          <div><h2>Where your outreach went</h2><p class="sub">Threads you started in the period, from first email to outcome. Click a band to list those threads.</p></div>
+          <div><h2>Where your outreach went</h2><p class="sub">Conversations in the period, from the first email to where they stand. Click a band to list those threads.</p></div>
         </div>
         <div class="flow" id="flow"></div>
       </article>
+      <div class="stack">
       <article class="card due-card">
         <div class="card-head"><div><h2>Follow up now</h2><p class="sub" id="due-sub"></p></div>
           <label class="select-wrap small"><span class="sr">When to follow up</span>
@@ -77,6 +83,12 @@ window.addEventListener('unhandledrejection', function (e) { var b = document.ge
         </div>
         <div class="due-list" id="due-list"></div>
       </article>
+      <article class="card meet-card">
+        <div class="card-head"><div><h2>Upcoming meetings</h2><p class="sub" id="meet-sub"></p></div>
+          <button class="btn btn-ghost small" type="button" data-view="calendar">Calendar</button></div>
+        <div class="agenda" id="meet-list"></div>
+      </article>
+      </div>
     </section>
 
     <section class="card table-card">
@@ -106,6 +118,53 @@ window.addEventListener('unhandledrejection', function (e) { var b = document.ge
       </div>
       <p class="empty" id="empty" hidden></p>
     </section>
+    </div>
+
+    <!-- Calendar: every event, tagged when it involves an outreach contact or an application -->
+    <div class="view" id="view-calendar" hidden>
+      <section class="cal-layout">
+        <article class="card cal-card">
+          <div class="card-head">
+            <div><h2 id="cal-month"></h2><p class="sub" id="cal-sub"></p></div>
+            <div class="cal-tools">
+              <button class="btn" id="cal-prev" type="button" aria-label="Previous month">Previous</button>
+              <button class="btn" id="cal-today" type="button">Today</button>
+              <button class="btn" id="cal-next" type="button" aria-label="Next month">Next</button>
+              <label class="select-wrap"><span class="sr">Which events</span>
+                <select id="cal-show">
+                  <option value="all">All events</option><option value="outside">With outside people</option><option value="linked">Linked to outreach or applications</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <div class="cal-legend" id="cal-legend"></div>
+          <div class="cal-grid" id="cal-grid" role="grid"></div>
+        </article>
+        <article class="card agenda-card">
+          <div class="card-head"><div><h2 id="agenda-title">Next 14 days</h2><p class="sub" id="agenda-sub"></p></div></div>
+          <div class="event-detail" id="event-detail" hidden></div>
+          <div class="agenda" id="agenda"></div>
+        </article>
+      </section>
+    </div>
+
+    <!-- Applications made through platforms, found from their confirmation emails -->
+    <div class="view" id="view-applications" hidden>
+      <section class="kpis" id="app-kpis" aria-label="Applications in the period"></section>
+      <section class="card table-card">
+        <div class="card-head">
+          <div><h2>Applications</h2><p class="sub" id="app-sub"></p></div>
+          <label class="toggle"><input type="checkbox" id="app-hidden"> Show hidden</label>
+        </div>
+        <div class="table-wrap">
+          <table class="list">
+            <thead><tr><th>Programme</th><th class="num">Applied</th><th>Status</th><th>Latest</th><th></th></tr></thead>
+            <tbody id="app-rows"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="app-empty" hidden></p>
+      </section>
+    </div>
   </main>
 
   <!-- Thread detail -->
