@@ -71,6 +71,14 @@ check('page has no unfilled placeholders', !/\/\*CONSOLE_(CSS|JS)\*\//.test(page
 check('page script has no module syntax', !/^\s*(import|export)\s/m.test(page));
 try { new vm.Script(page.slice(page.lastIndexOf('<script>') + 8, page.lastIndexOf('</script>'))); check('page script parses', true); }
 catch (e) { check('page script parses', false, e.message); }
+// Apps Script's HtmlService deleted everything after a "//" on a line, even inside a string: the Gmail
+// link https://mail.google.com broke the whole page on 2026-12-09 ("Unexpected identifier 'type'").
+// Every page script must still parse after that deletion.
+for (const [i, body] of [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).entries()) {
+  const stripped = body.replace(/\/\/.*$/gm, '');
+  try { new vm.Script(stripped); check(`page script ${i + 1} survives Apps Script's // stripping`, true); }
+  catch (e) { check(`page script ${i + 1} survives Apps Script's // stripping`, false, e.message); }
+}
 
 // ---------- the page when Google never answers ----------
 {

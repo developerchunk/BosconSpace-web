@@ -26,6 +26,10 @@ export function build() {
   const server = `${banner}\n// ---- rules.js ----\n${rules}\n// ---- Code.js ----\n${src('Code.js')}`;
   const client = `${rules}\n${src('console.js')}`;
   if (client.includes('</script')) throw new Error('client code contains </script');
+  // Apps Script's HtmlService deletes everything after "//" on a line, even inside strings and template
+  // literals (found 2026-12-09). Only whole-line comments and trailing comments may contain "//".
+  const risky = client.split('\n').map((l, i) => [i + 1, l]).filter(([, l]) => /\/\//.test(l.replace(/^\s*\/\/.*$/, '').replace(/[;,)}\]]\s+\/\/ .*$/, '')));
+  if (risky.length) throw new Error(`page code has "//" outside a comment, which Apps Script would cut: ${risky.map(([n, l]) => `line ${n}: ${l.trim().slice(0, 80)}`).join('; ')}`);
   const page = fill(fill(src('index.html'), '/*CONSOLE_CSS*/', src('console.css')), '/*CONSOLE_JS*/', client);
   put('dist/Code.js', server);
   put('dist/Index.html', page);

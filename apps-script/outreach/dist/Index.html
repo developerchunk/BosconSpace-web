@@ -417,6 +417,9 @@ function decode(s) {
 // rules.js is placed before this file by the build (tools/build_apps_script.mjs).
 
 const $ = id => document.getElementById(id);
+// Written without two slashes in a row: Apps Script's HtmlService deletes everything after "//" on a
+// line, even inside a string (tools/test_apps_script.mjs checks every page script survives that).
+const GMAIL = 'https:\/\/mail.google.com';
 const DAY = 86400000;
 const BATCH = 20;
 const S = { me: null, threads: new Map(), notes: new Map(), meetings: {}, filter: 'active', open: null, sheetUrl: null };
@@ -592,7 +595,7 @@ function fillDrawer(id, resetForm = true) {
   const n = S.notes.get(id) || {};
   $('d-subject').textContent = t.subject || '(no subject)';
   $('d-to').textContent = (t.contacts || []).map(c => c.name && c.name !== c.email ? `${c.name} <${c.email}>` : c.email).join(', ');
-  $('d-gmail').href = `https://mail.google.com/mail/u/?authuser=${encodeURIComponent(S.me.email)}#all/${t.id}`;
+  $('d-gmail').href = `${GMAIL}/mail/u/?authuser=${encodeURIComponent(S.me.email)}#all/${t.id}`;
   $('d-status').innerHTML = STATUS_ORDER.map(k => `<button type="button" class="chip" data-s="${k}" data-set="${k}" aria-pressed="${k === s}"><i class="dot"></i>${STATUS_NAMES[k]}</button>`).join('');
   const m = meetingsFor(t);
   $('d-auto').textContent = [
