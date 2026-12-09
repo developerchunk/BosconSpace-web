@@ -94,7 +94,7 @@ for (const [i, body] of [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(
   });
   vm.runInContext(scripts[1], ctx);
   await new Promise(r => setTimeout(r, 50));
-  check('a call Google never answers ends in a message, not "Loading"', /No answer from Google/.test(els.boot?.textContent || ''), els.boot?.textContent);
+  check('a call Google never answers ends in a message, not "Loading"', /No answer from Google/.test(els['boot-text']?.textContent || ''), els['boot-text']?.textContent);
 }
 
 // ---------- pure rules (from the built server file) ----------

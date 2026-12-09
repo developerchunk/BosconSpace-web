@@ -7,232 +7,378 @@
 <title>Boscon Outreach Console</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* Outreach console. Layout: sticky toolbar, status counts, one sortable list, detail drawer on the right.
-   Monochrome like the rest of boscon.space; colour is used only for status. Dark first, light on request. */
+/* Outreach console. Layout: sage sidebar with status filters, then a light work surface with four
+   number cards, the outreach flow (Sankey) as the hero beside the follow-up list, and the thread table.
+   Light sage by default, after the reference Aditya chose; dark when the system asks for it.
+   Status colours are semantic (good / waiting / failed), separate from the sage accent. */
 :root {
-  --bg: #0a0a0b;
-  --panel: #131315;
-  --raise: #1b1b1e;
-  --fg: #f3f3f1;
-  --dim: rgba(243, 243, 241, 0.62);
-  --mute: rgba(243, 243, 241, 0.38);
-  --rule: rgba(243, 243, 241, 0.12);
-  --focus: #f3f3f1;
-  /* status: semantic, not decoration */
-  --s-waiting: #c9c9c4;
-  --s-replied: #6fb6ff;
-  --s-meeting: #5fd39a;
-  --s-bounced: #ff8a7a;
-  --s-passed: #a7a7a2;
-  --s-closed: #e6c46a;
-  --s-ignored: #6b6b68;
-  --due: #ffb35c;
+  --page: #dfe2d3;          /* sidebar and frame */
+  --surface: #f8f8f3;       /* work area */
+  --card: #ffffff;
+  --raise: #f1f2ea;         /* hover, selected row, inputs */
+  --ink: #23261d;
+  --dim: #5f6455;
+  --mute: #8b8f80;
+  --rule: #e2e4d8;
+  --rule-strong: #cfd3c2;
+  --accent: #7f9a45;        /* sage */
+  --accent-deep: #55672c;
+  --accent-soft: #e7edd6;
+  --on-accent: #ffffff;
+  --s-waiting: #8a8f7e;
+  --s-replied: #3d78bd;
+  --s-meeting: #4f8a34;
+  --s-bounced: #cc4f35;
+  --s-passed: #9a8a7a;
+  --s-closed: #b0841f;
+  --s-ignored: #b4b7aa;
+  --due: #c2620f;
   --head: "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --body: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --gutter-l: max(16px, env(safe-area-inset-left, 0px));
-  --gutter-r: max(16px, env(safe-area-inset-right, 0px));
-  color-scheme: dark;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(35, 38, 29, .04), 0 6px 18px rgba(35, 38, 29, .05);
+  color-scheme: light;
 }
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) {
-    --bg: #f6f6f4; --panel: #ffffff; --raise: #efefec; --fg: #111112; --dim: rgba(17, 17, 18, 0.64);
-    --mute: rgba(17, 17, 18, 0.4); --rule: rgba(17, 17, 18, 0.12); --focus: #111112;
-    --s-waiting: #6c6c68; --s-replied: #1a6fd1; --s-meeting: #1d8a55; --s-bounced: #c8402c;
-    --s-passed: #8a8a85; --s-closed: #9a7413; --s-ignored: #a9a9a4; --due: #b4620a; color-scheme: light;
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #141610; --surface: #1a1c16; --card: #20231b; --raise: #282b22; --ink: #eceee4; --dim: #b3b7a7; --mute: #868a7b;
+    --rule: #2f3328; --rule-strong: #3c4133; --accent: #a5bd6b; --accent-deep: #c3d88e; --accent-soft: #2e3824; --on-accent: #141610;
+    --s-waiting: #a2a796; --s-replied: #79aee8; --s-meeting: #7fc160; --s-bounced: #f08a71; --s-passed: #bba996; --s-closed: #dcb04c;
+    --s-ignored: #6d7064; --due: #f0a254; --shadow: 0 1px 2px rgba(0, 0, 0, .3); color-scheme: dark;
   }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html, body { margin: 0; background: var(--bg); color: var(--fg); }
+html, body { margin: 0; min-height: 100%; background: var(--page); color: var(--ink); }
 body { font: 14px/1.5 var(--body); -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
-h1, h2, h3 { font-family: var(--head); font-weight: 600; letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
+h1, h2, h3 { font-family: var(--head); margin: 0; letter-spacing: -0.02em; text-wrap: balance; }
 a { color: inherit; }
-:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 [hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sub, .fine { color: var(--mute); margin: 0; font-size: 12.5px; }
+.fine { font-size: 12px; }
 
+/* ---------- controls ---------- */
 .btn {
-  display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 8px;
-  border: 1px solid var(--rule); background: var(--raise); color: var(--fg); font: 500 13px/1.2 var(--body);
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px; border-radius: 10px;
+  border: 1px solid var(--rule-strong); background: var(--card); color: var(--ink); font: 500 13px/1.2 var(--body);
   text-decoration: none; cursor: pointer; white-space: nowrap;
 }
-.btn:hover { border-color: var(--mute); }
-.btn-primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.btn:hover { background: var(--raise); }
+.btn:disabled { opacity: .55; cursor: progress; }
+.btn-primary { background: var(--accent-deep); color: var(--on-accent); border-color: var(--accent-deep); }
+.btn-primary:hover { background: var(--accent); border-color: var(--accent); }
 .btn-ghost { background: transparent; }
-.fine { color: var(--mute); font-size: 12px; }
-.err { color: var(--s-bounced); min-height: 1.5em; }
-
-.boot { padding: 40px var(--gutter-r) 40px var(--gutter-l); color: var(--dim); }
-
-/* toolbar */
-body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
-.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--rule); }
-.top-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-  padding-block: 10px; padding-left: var(--gutter-l); padding-right: var(--gutter-r); }
-.brand { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
-.brand strong { font: 600 17px/1 var(--head); letter-spacing: -0.02em; }
-.who { color: var(--mute); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.top-actions form { margin: 0; }
-.since { display: inline-flex; align-items: center; gap: 6px; color: var(--dim); font-size: 13px; }
 input, select, textarea {
-  font: 14px/1.4 var(--body); color: var(--fg); background: var(--panel); border: 1px solid var(--rule);
-  border-radius: 8px; padding: 7px 10px; min-width: 0;
+  font: 13.5px/1.4 var(--body); color: var(--ink); background: var(--card); border: 1px solid var(--rule-strong);
+  border-radius: 10px; padding: 8px 11px; min-width: 0;
 }
+select { padding-right: 28px; }
+input:focus, select:focus, textarea:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
 textarea { resize: vertical; width: 100%; }
-.progress { height: 2px; background: var(--rule); }
-.progress span { display: block; height: 100%; width: 0; background: var(--fg); transition: width .2s; }
+kbd { font: 10.5px/1 ui-monospace, Menlo, monospace; border: 1px solid var(--rule-strong); border-radius: 4px; padding: 2px 4px; color: var(--dim); background: var(--card); }
 
-.wrap { padding-block: 20px 60px; padding-left: var(--gutter-l); padding-right: var(--gutter-r); display: grid; gap: 18px; max-width: 1400px; margin: 0 auto; }
-
-/* counts: each one is a filter */
-.summary { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
-@media (max-width: 900px) { .summary { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.stat {
-  display: grid; gap: 2px; text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--rule);
-  background: var(--panel); color: var(--fg); cursor: pointer; font: inherit;
+/* ---------- loading ---------- */
+.boot { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  padding: 24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); color: var(--dim); text-align: center; }
+.boot span:last-child { max-width: 560px; }
+.boot-mark, .mark {
+  display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 11px; background: var(--accent);
+  color: var(--on-accent); font: 700 20px/1 var(--head);
 }
-.stat b { font: 600 24px/1.1 var(--head); }
-.stat span { color: var(--dim); font-size: 12px; display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.stat[aria-pressed="true"] { border-color: var(--fg); background: var(--raise); }
+.boot-mark { animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .45; } }
 
-.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--mute)); flex: none; }
-.chip {
-  display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px 2px 7px; border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); color: var(--c); font-size: 12px; font-weight: 500; white-space: nowrap;
+/* ---------- shell ---------- */
+.shell { display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 100vh; }
+.side { display: flex; flex-direction: column; gap: 22px; padding: 24px 18px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.brand { display: flex; align-items: center; gap: 11px; padding: 0 6px 20px; border-bottom: 1px solid var(--rule-strong); }
+.brand strong { display: block; font: 600 16px/1.2 var(--head); }
+.brand div span { display: block; color: var(--dim); font-size: 12px; }
+.side-label { color: var(--mute); font-size: 12px; margin: 0 0 8px 8px; }
+.nav-item {
+  width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; border: 1px solid transparent;
+  background: transparent; color: var(--ink); font: 500 13.5px/1.2 var(--body); cursor: pointer; text-align: left;
 }
-[data-s="waiting"] { --c: var(--s-waiting); } [data-s="replied"] { --c: var(--s-replied); } [data-s="meeting"] { --c: var(--s-meeting); }
-[data-s="bounced"] { --c: var(--s-bounced); } [data-s="passed"] { --c: var(--s-passed); } [data-s="closed"] { --c: var(--s-closed); }
-[data-s="ignored"] { --c: var(--s-ignored); } [data-s="all"] { --c: var(--fg); }
+.nav-item:hover { background: color-mix(in srgb, var(--card) 55%, transparent); }
+.nav-item[aria-pressed="true"] { background: var(--card); border-color: var(--rule-strong); box-shadow: var(--shadow); }
+.nav-item b { margin-left: auto; font: 600 12px/1 var(--body); color: var(--dim); }
+.nav-sep { height: 1px; background: var(--rule-strong); margin: 8px 8px; }
+.side-foot { margin-top: auto; display: grid; gap: 10px; padding: 0 8px; }
+.side-link { font-weight: 500; text-decoration: none; color: var(--accent-deep); }
+.side-link:hover { text-decoration: underline; }
+.who { margin: 0; color: var(--dim); font-size: 12px; overflow-wrap: anywhere; }
+.keys { margin: 0; color: var(--mute); font-size: 11.5px; line-height: 1.9; }
 
-.due { border: 1px solid color-mix(in srgb, var(--due) 50%, transparent); border-radius: 10px; padding: 12px 14px; display: grid; gap: 8px; }
-.due h2 { font-size: 14px; color: var(--due); }
-.due-item { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; cursor: pointer; background: none; border: 0; color: var(--fg); font: inherit; padding: 0; text-align: left; }
-.due-item .fine { color: var(--dim); }
+.main {
+  background: var(--surface); border-radius: 22px 0 0 0; padding-block: 26px 60px;
+  padding-left: max(16px, min(36px, 3vw)); padding-right: max(16px, env(safe-area-inset-right, 0px), min(36px, 3vw));
+  display: grid; gap: 20px; align-content: start; min-width: 0;
+}
+.head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; padding-bottom: 18px; border-bottom: 1px solid var(--rule); position: relative; }
+.head h1 { font-size: 30px; font-weight: 600; }
+.head .sub { margin-top: 4px; min-height: 1.4em; }
+.head-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.range { padding: 8px 12px; border-radius: 10px; background: var(--raise); color: var(--dim); font-size: 13px; }
+.progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--rule); }
+.progress span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s; }
 
-.filters { display: flex; flex-wrap: wrap; gap: 8px; }
-.filters input[type=search] { flex: 1 1 260px; }
-.note { color: var(--dim); margin: 0; min-height: 1.5em; }
+/* ---------- cards ---------- */
+.card { background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px 22px; min-width: 0; }
+.card-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.card-head h2 { font-size: 18px; font-weight: 600; }
+.card-head .sub { margin-top: 3px; max-width: 60ch; }
 
-.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 10px; background: var(--panel); }
-.list { width: 100%; border-collapse: collapse; min-width: 760px; }
-.list th { text-align: left; font-weight: 500; color: var(--mute); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; padding: 10px 12px; border-bottom: 1px solid var(--rule); }
-.list td { padding: 10px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.kpi { display: grid; gap: 10px; align-content: start; }
+.kpi-top { display: flex; align-items: center; gap: 10px; color: var(--dim); font-weight: 500; }
+.kpi-icon { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 16%, transparent); color: var(--c); }
+.kpi-icon svg { width: 17px; height: 17px; }
+.kpi-value { font: 600 34px/1.05 var(--head); letter-spacing: -0.03em; }
+.kpi-basis { color: var(--dim); font-size: 12.5px; }
+.delta { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--mute); }
+.delta b { font-weight: 600; }
+.delta.good b { color: var(--s-meeting); }
+.delta.bad b { color: var(--s-bounced); }
+
+.hero { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(280px, 1fr); gap: 16px; align-items: start; }
+.flow { width: 100%; min-height: 260px; }
+.flow svg { display: block; width: 100%; height: auto; overflow: visible; }
+.flow .link { fill: none; stroke-opacity: .32; transition: stroke-opacity .15s; cursor: pointer; }
+.flow .link:hover, .flow .link.on { stroke-opacity: .55; }
+.flow .node rect { rx: 3px; cursor: pointer; }
+.flow .node.on rect { stroke: var(--ink); stroke-width: 1.5px; }
+.flow .node text { fill: var(--ink); font: 600 12.5px var(--body); cursor: pointer; }
+.flow .node text.n-sub { fill: var(--mute); font-weight: 500; font-size: 11.5px; }
+.flow-empty { color: var(--mute); padding: 60px 0; text-align: center; }
+
+.due-card .card-head { margin-bottom: 8px; }
+.select-wrap.small select { font-size: 12px; padding: 6px 26px 6px 9px; }
+.due-list { display: grid; gap: 8px; }
+.due-item {
+  display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 4px 11px; align-items: start; width: 100%; text-align: left;
+  border: 1px solid var(--rule); border-radius: 12px; background: var(--card); padding: 11px 12px; cursor: pointer; color: var(--ink); font: inherit;
+}
+.due-item:hover { border-color: var(--rule-strong); background: var(--raise); }
+.avatar { grid-row: span 2; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-deep); font: 600 13px/1 var(--head); }
+.due-item b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.due-item .meta { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; color: var(--mute); font-size: 12px; min-width: 0; }
+.due-item .meta span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.pill-due { display: inline-flex; align-items: center; gap: 5px; color: var(--due); font-weight: 500; }
+.pill-due::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--due); }
+.due-more { color: var(--accent-deep); background: none; border: 0; font: 500 13px var(--body); cursor: pointer; padding: 4px 2px; justify-self: start; }
+.due-none { color: var(--mute); padding: 18px 0; }
+
+/* ---------- table ---------- */
+.table-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.table-tools input[type=search] { width: min(320px, 100%); }
+.table-wrap { overflow-x: auto; margin: 0 -22px; }
+.list { width: 100%; border-collapse: collapse; min-width: 720px; }
+.list th { text-align: left; font-weight: 500; color: var(--dim); font-size: 12.5px; padding: 8px 12px 10px; border-bottom: 1px solid var(--rule-strong); white-space: nowrap; }
+.list th:first-child, .list td:first-child { padding-left: 22px; }
+.list th:last-child, .list td:last-child { padding-right: 22px; }
+.sort { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+.sort::after { content: ""; border: 4px solid transparent; border-top-color: var(--mute); margin-top: 4px; opacity: .5; }
+.sort[aria-sort="descending"]::after { opacity: 1; border-top-color: var(--ink); }
+.sort[aria-sort="ascending"]::after { opacity: 1; border-top-color: transparent; border-bottom-color: var(--ink); margin-top: -4px; }
+.list td { padding: 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
 .list tr:last-child td { border-bottom: 0; }
 .list tbody tr { cursor: pointer; }
 .list tbody tr:hover, .list tbody tr.on { background: var(--raise); }
 .list .num { text-align: right; white-space: nowrap; }
 .c-name { font-weight: 500; }
 .c-sub { color: var(--mute); font-size: 12px; }
-.subj { max-width: 380px; }
+.subj { max-width: 300px; }
 .subj .c-sub { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
 .late { color: var(--due); }
-.empty { color: var(--dim); text-align: center; padding: 30px 0; }
+.empty { color: var(--dim); text-align: center; padding: 30px 0 10px; margin: 0; }
 
-/* drawer */
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 500;
+  background: color-mix(in srgb, var(--c) 13%, transparent); color: color-mix(in srgb, var(--c) 82%, var(--ink)); white-space: nowrap; border: 1px solid transparent;
+}
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--c, var(--mute)); flex: none; }
+[data-s="waiting"] { --c: var(--s-waiting); } [data-s="replied"] { --c: var(--s-replied); } [data-s="meeting"] { --c: var(--s-meeting); }
+[data-s="bounced"] { --c: var(--s-bounced); } [data-s="passed"] { --c: var(--s-passed); } [data-s="closed"] { --c: var(--s-closed); }
+[data-s="ignored"] { --c: var(--s-ignored); } [data-s="all"], [data-s="active"] { --c: var(--accent); } [data-s="due"] { --c: var(--due); }
+
+/* ---------- drawer ---------- */
+.scrim { position: fixed; inset: 0; background: rgba(20, 22, 16, .28); z-index: 19; }
 .drawer {
-  position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 100%); z-index: 20; background: var(--panel);
-  border-left: 1px solid var(--rule); overflow-y: auto; box-shadow: -20px 0 50px rgba(0, 0, 0, .35);
+  position: fixed; top: 0; right: 0; bottom: 0; width: min(580px, 100%); z-index: 20; background: var(--card);
+  border-left: 1px solid var(--rule); overflow-y: auto; box-shadow: -24px 0 60px rgba(20, 22, 16, .18);
   padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); padding-right: env(safe-area-inset-right, 0px);
 }
-.drawer-in { padding: 16px 20px 40px; display: grid; gap: 14px; }
+.drawer-in { padding: 18px 24px 40px; display: grid; gap: 20px; }
 .drawer-head { display: flex; justify-content: space-between; gap: 8px; }
-.drawer h2 { font-size: 20px; }
-.drawer h3 { font-size: 13px; color: var(--mute); text-transform: uppercase; letter-spacing: .06em; font-family: var(--body); font-weight: 500; }
-.d-to { color: var(--dim); margin: 0; overflow-wrap: anywhere; }
+.drawer h2 { font-size: 21px; font-weight: 600; }
+.d-to { color: var(--dim); margin: 6px 0 0; overflow-wrap: anywhere; }
+.d-block { display: grid; gap: 10px; padding-top: 18px; border-top: 1px solid var(--rule); }
+.d-label { margin: 0; color: var(--mute); font-size: 12px; font-weight: 500; }
 .status-pick { display: flex; flex-wrap: wrap; gap: 6px; }
-.status-pick button { background: transparent; cursor: pointer; font: inherit; font-size: 12px; }
-.status-pick button[aria-pressed="true"] { background: color-mix(in srgb, var(--c) 18%, transparent); }
-.notes { display: grid; gap: 10px; }
-.notes label { display: grid; gap: 4px; color: var(--dim); font-size: 12px; }
+.status-pick button { cursor: pointer; font: inherit; font-size: 12.5px; padding: 5px 11px 5px 9px; background: transparent; border: 1px solid var(--rule-strong); color: var(--ink); }
+.status-pick button[aria-pressed="true"] { background: color-mix(in srgb, var(--c) 16%, transparent); border-color: color-mix(in srgb, var(--c) 60%, transparent); }
+.notes { gap: 12px; }
+.notes label { display: grid; gap: 5px; color: var(--dim); font-size: 12px; font-weight: 500; }
 .notes input, .notes select { width: 100%; }
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.row { display: flex; align-items: center; gap: 10px; }
-.msgs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.msgs li { border: 1px solid var(--rule); border-radius: 8px; padding: 9px 11px; display: grid; gap: 3px; min-width: 0; }
-.msgs li.ours { background: var(--raise); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row { display: flex; align-items: center; gap: 12px; }
+.msgs { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.msgs li { border: 1px solid var(--rule); border-radius: 12px; padding: 11px 13px; display: grid; gap: 4px; min-width: 0; }
+.msgs li.ours { background: var(--raise); border-color: transparent; }
 .msgs .m-head { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--dim); }
-.msgs .m-from { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.msgs .m-from { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; font-weight: 500; }
 .msgs .m-snip { overflow-wrap: anywhere; }
-.msgs .flag { color: var(--c); font-size: 12px; }
+.msgs .flag { color: var(--c); font-size: 12px; font-weight: 500; }
 
-@media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } .who { display: none; } .stat span { white-space: normal; font-size: 11px; line-height: 1.25; } .stat b { font-size: 20px; } }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
-kbd { font: 11px/1 ui-monospace, Menlo, monospace; border: 1px solid var(--rule); border-radius: 4px; padding: 2px 5px; color: var(--dim); }
-.keys { margin: 0; }
+/* ---------- narrow screens ---------- */
+@media (max-width: 1180px) { .hero { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 980px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .side { position: static; height: auto; padding: 14px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); gap: 12px; }
+  .brand { padding-bottom: 12px; }
+  .side-label, .keys, .nav-sep { display: none; }
+  #nav { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+  .nav-item { width: auto; white-space: nowrap; }
+  .side-foot { flex-direction: row; display: flex; gap: 14px; align-items: center; margin: 0; }
+  .main { border-radius: 18px 18px 0 0; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .kpis { gap: 10px; }
+  .card { padding: 16px; }
+  .table-wrap { margin: 0 -16px; }
+  .list th:first-child, .list td:first-child { padding-left: 16px; }
+  .kpi-value { font-size: 26px; }
+  .head h1 { font-size: 24px; }
+  .grid2 { grid-template-columns: 1fr; }
+  .drawer-in { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media (max-width: 1240px) { .col-sent { display: none; } }
 
 </style>
 </head>
 <body>
 
-<p class="boot" id="boot" role="status">Loading your outreach</p>
+<div class="boot" id="boot" role="status"><span class="boot-mark">B</span><span id="boot-text">Loading your outreach</span></div>
 <script>/* Any script error, including one that stops the main script from loading, is shown here instead of a page stuck on "Loading". */
-window.addEventListener('error', function (e) { var b = document.getElementById('boot'); if (b) { b.hidden = false; b.textContent = 'The page hit an error: ' + (e.message || e) + '. Send this text to Aditya (page 88b57910).'; } });
-window.addEventListener('unhandledrejection', function (e) { var b = document.getElementById('boot'); if (b && !b.hidden) b.textContent = 'The page hit an error: ' + ((e.reason && e.reason.message) || e.reason) + '. Send this text to Aditya (page 88b57910).'; });</script>
+window.addEventListener('error', function (e) { var b = document.getElementById('boot-text'); if (b) { document.getElementById('boot').hidden = false; b.textContent = 'The page hit an error: ' + (e.message || e) + '. Send this text to Aditya (page b3cabd7e).'; } });
+window.addEventListener('unhandledrejection', function (e) { var b = document.getElementById('boot-text'); if (b && !document.getElementById('boot').hidden) b.textContent = 'The page hit an error: ' + ((e.reason && e.reason.message) || e.reason) + '. Send this text to Aditya (page b3cabd7e).'; });</script>
 
-<!-- Signed in -->
-<div id="app" class="app" hidden>
-  <header class="top">
-    <div class="top-in">
-      <div class="brand"><strong>Outreach</strong><span class="who" id="who"></span></div>
-      <div class="top-actions">
-        <label class="since">Since <input type="date" id="since"></label>
-        <button class="btn" id="refresh" type="button">Refresh</button>
-        <a class="btn btn-ghost" id="sheet-link" href="#" target="_blank" rel="noopener" hidden>Notes Sheet</a>
-      </div>
+<div class="shell" id="app" hidden>
+
+  <!-- Sidebar: brand, status filters with counts, notes Sheet -->
+  <aside class="side">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">B</span>
+      <div><strong>Boscon Space</strong><span>Outreach console</span></div>
     </div>
-    <div class="progress" id="progress" hidden><span id="progress-bar"></span></div>
-  </header>
+    <nav class="side-nav" aria-label="Show">
+      <p class="side-label">Show</p>
+      <div id="nav"></div>
+    </nav>
+    <div class="side-foot">
+      <a class="side-link" id="sheet-link" href="#" target="_blank" rel="noopener" hidden>Notes Sheet</a>
+      <p class="who" id="who"></p>
+      <p class="keys">Keys: <kbd>/</kbd> search <kbd>j</kbd> <kbd>k</kbd> move <kbd>Enter</kbd> open <kbd>Esc</kbd> close <kbd>r</kbd> refresh</p>
+    </div>
+  </aside>
 
-  <main class="wrap">
-    <section class="summary" id="summary" aria-label="Counts by status"></section>
+  <main class="main">
+    <header class="head">
+      <div>
+        <h1>Overview</h1>
+        <p class="sub" id="status-line" role="status"></p>
+      </div>
+      <div class="head-tools">
+        <label class="select-wrap"><span class="sr">Period</span>
+          <select id="period">
+            <option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90" selected>Last 90 days</option>
+            <option value="180">Last 180 days</option><option value="365">Last 365 days</option>
+          </select>
+        </label>
+        <span class="range" id="range"></span>
+        <button class="btn btn-primary" id="refresh" type="button">Refresh</button>
+      </div>
+      <div class="progress" id="progress" hidden><span id="progress-bar"></span></div>
+    </header>
 
-    <section class="due" id="due" hidden>
-      <h2>Follow up now</h2>
-      <div id="due-list"></div>
+    <section class="kpis" id="kpis" aria-label="Totals for the period"></section>
+
+    <section class="hero">
+      <article class="card flow-card">
+        <div class="card-head">
+          <div><h2>Where your outreach went</h2><p class="sub">Threads you started in the period, from first email to outcome. Click a band to list those threads.</p></div>
+        </div>
+        <div class="flow" id="flow"></div>
+      </article>
+      <article class="card due-card">
+        <div class="card-head"><div><h2>Follow up now</h2><p class="sub" id="due-sub"></p></div>
+          <label class="select-wrap small"><span class="sr">When to follow up</span>
+            <select id="nudge">
+              <option value="3">After 3 business days</option><option value="5" selected>After 5 business days</option>
+              <option value="7">After 7 business days</option><option value="10">After 10 business days</option>
+            </select>
+          </label>
+        </div>
+        <div class="due-list" id="due-list"></div>
+      </article>
     </section>
 
-    <div class="filters">
-      <input type="search" id="q" placeholder="Search name, company, address or subject" aria-label="Search">
-      <select id="type-filter" aria-label="Contact type">
-        <option value="">All types</option><option>VC</option><option>Angel</option><option>Founder</option><option>Accelerator</option><option>Partner</option><option>Other</option>
-      </select>
-      <select id="sort" aria-label="Sort">
-        <option value="activity">Latest activity</option><option value="waiting">Longest waiting</option><option value="sent">First sent</option>
-      </select>
-      <select id="nudge" aria-label="When to follow up">
-        <option value="3">Nudge after 3 business days</option><option value="5" selected>Nudge after 5 business days</option>
-        <option value="7">Nudge after 7 business days</option><option value="10">Nudge after 10 business days</option>
-      </select>
-    </div>
-
-    <p class="note" id="status-line" role="status"></p>
-
-    <div class="table-wrap">
-      <table class="list">
-        <thead><tr><th>Contact</th><th>Subject</th><th>Status</th><th class="num">Last activity</th><th>Next step</th></tr></thead>
-        <tbody id="rows"></tbody>
-      </table>
-    </div>
-    <p class="empty" id="empty" hidden></p>
-    <p class="fine keys">Keys: <kbd>/</kbd> search, <kbd>j</kbd> <kbd>k</kbd> move, <kbd>Enter</kbd> open, <kbd>Esc</kbd> close, <kbd>r</kbd> refresh.</p>
+    <section class="card table-card">
+      <div class="card-head">
+        <div><h2 id="list-title">Threads</h2><p class="sub" id="list-sub"></p></div>
+        <div class="table-tools">
+          <input type="search" id="q" placeholder="Search name, company, address or subject" aria-label="Search">
+          <label class="select-wrap"><span class="sr">Contact type</span>
+            <select id="type-filter">
+              <option value="">All types</option><option>VC</option><option>Angel</option><option>Founder</option><option>Accelerator</option><option>Partner</option><option>Other</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="list">
+          <thead><tr>
+            <th><button type="button" class="sort" data-sort="contact">Contact</button></th>
+            <th>Subject</th>
+            <th><button type="button" class="sort" data-sort="status">Status</button></th>
+            <th class="num"><button type="button" class="sort" data-sort="activity">Last activity</button></th>
+            <th class="num col-sent"><button type="button" class="sort" data-sort="sent">First sent</button></th>
+            <th>Next step</th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p class="empty" id="empty" hidden></p>
+    </section>
   </main>
 
   <!-- Thread detail -->
+  <div class="scrim" id="scrim" hidden></div>
   <aside class="drawer" id="drawer" hidden aria-labelledby="d-subject">
     <div class="drawer-in">
       <div class="drawer-head">
-        <button class="btn btn-ghost" id="d-close" type="button" aria-label="Close">Close</button>
+        <button class="btn btn-ghost" id="d-close" type="button">Close</button>
         <a class="btn" id="d-gmail" href="#" target="_blank" rel="noopener">Open in Gmail</a>
       </div>
-      <h2 id="d-subject"></h2>
-      <p class="d-to" id="d-to"></p>
+      <div>
+        <h2 id="d-subject"></h2>
+        <p class="d-to" id="d-to"></p>
+      </div>
 
-      <div class="status-pick" id="d-status" role="group" aria-label="Status"></div>
-      <p class="fine" id="d-auto"></p>
+      <div class="d-block">
+        <p class="d-label">Status</p>
+        <div class="status-pick" id="d-status" role="group" aria-label="Status"></div>
+        <p class="fine" id="d-auto"></p>
+      </div>
 
-      <form class="notes" id="d-notes">
+      <form class="notes d-block" id="d-notes">
+        <p class="d-label">Notes</p>
         <div class="grid2">
           <label>Name<input id="n-contact" autocomplete="off"></label>
           <label>Company<input id="n-company" autocomplete="off"></label>
@@ -240,12 +386,14 @@ window.addEventListener('unhandledrejection', function (e) { var b = document.ge
           <label>Follow up on<input type="date" id="n-follow"></label>
         </div>
         <label>Next step<input id="n-next" autocomplete="off" placeholder="Send deck, intro call, wait for partner meeting"></label>
-        <label>Notes<textarea id="n-notes" rows="5"></textarea></label>
+        <label>Notes<textarea id="n-notes" rows="4"></textarea></label>
         <div class="row"><button class="btn btn-primary" type="submit">Save notes</button><span class="fine" id="n-saved" role="status"></span></div>
       </form>
 
-      <h3>Conversation</h3>
-      <ol class="msgs" id="d-msgs"></ol>
+      <div class="d-block">
+        <p class="d-label">Conversation</p>
+        <ol class="msgs" id="d-msgs"></ol>
+      </div>
     </div>
   </aside>
 </div>
@@ -420,10 +568,11 @@ const $ = id => document.getElementById(id);
 // Written without two slashes in a row: Apps Script's HtmlService deletes everything after "//" on a
 // line, even inside a string (tools/test_apps_script.mjs checks every page script survives that).
 const GMAIL = 'https:\/\/mail.google.com';
-const PAGE_BUILD = '88b57910';   // filled in by the build: a hash of this page, shown in error messages
+const PAGE_BUILD = 'b3cabd7e';   // filled in by the build: a hash of this page, shown in error messages
 const DAY = 86400000;
 const BATCH = 20;
-const S = { me: null, threads: new Map(), notes: new Map(), meetings: {}, filter: 'active', open: null, sheetUrl: null };
+const S = { me: null, threads: new Map(), notes: new Map(), meetings: {}, filter: 'active', open: null, sheetUrl: null,
+  loadedSince: null, sort: { key: 'activity', dir: -1 } };
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const ago = ms => {
@@ -463,8 +612,15 @@ function loadCache() {
   return null;
 }
 function saveCache() {
-  try { localStorage.setItem(cacheKey(), JSON.stringify({ v: 2, since: $('since').value, threads: [...S.threads.values()] })); } catch {}
+  try { localStorage.setItem(cacheKey(), JSON.stringify({ v: 2, since: S.loadedSince, threads: [...S.threads.values()] })); } catch {}
 }
+
+// ---------- period ----------
+// The period picks which threads count: those whose first email went out in the last N days. The sync
+// loads twice that span (up to 90-day periods) so each number can be compared with the period before.
+const periodDays = () => Number($('period').value) || 90;
+const sinceFor = days => isoDay(new Date(Date.now() - (days <= 90 ? 2 * days : days) * DAY));
+const fmtDay = ms => new Date(ms).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 
 // ---------- sync ----------
 function progress(done, total) {
@@ -473,7 +629,7 @@ function progress(done, total) {
 }
 
 async function sync() {
-  const since = $('since').value;
+  const since = sinceFor(periodDays());
   $('refresh').disabled = true;
   try {
     status('Listing sent threads');
@@ -504,10 +660,10 @@ async function sync() {
       render();
     }
     progress(0, 0);
+    S.loadedSince = since;
     await persistAutoStatuses();
     saveCache();
-    const n = [...S.threads.values()].filter(t => t.outreach).length;
-    status(`${n} outreach threads since ${new Date(since).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}. ${stale.length} re-read, ${listed.length - stale.length} unchanged. Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`);
+    status(`Read Gmail from ${fmtDay(new Date(since).getTime())}: ${stale.length} threads re-read, ${listed.length - stale.length} unchanged. Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`);
   } catch (e) {
     status(`Refresh failed: ${e.message}`, true);
   } finally {
@@ -535,57 +691,215 @@ function dueReason(t) {
   if (['passed', 'closed', 'ignored', 'bounced'].includes(s)) return '';
   const n = S.notes.get(t.id) || {};
   const today = isoDay(new Date());
-  if (n.followUp) return n.followUp < today ? `Follow-up overdue since ${n.followUp}` : n.followUp === today ? 'Follow-up today' : '';
+  if (n.followUp) return n.followUp < today ? `Overdue since ${n.followUp}` : n.followUp === today ? 'Due today' : '';
   const days = Number($('nudge').value);
   return followUpDue(t, s, days) ? `No answer for ${days}+ business days` : '';
 }
 
+// ---------- the outreach flow ----------
+// Each thread follows one path: Sent, then Bounced or Delivered; a delivered thread is Replied (a
+// person answered, or a meeting exists) or No reply; then where it stands now.
+const FLOW = {
+  sent:      { col: 0, label: 'Sent',          c: 'var(--accent-deep)' },
+  delivered: { col: 1, label: 'Delivered',     c: 'var(--accent)' },
+  bounced:   { col: 1, label: 'Bounced',       c: 'var(--s-bounced)' },
+  replied:   { col: 2, label: 'Replied',       c: 'var(--s-replied)' },
+  noreply:   { col: 2, label: 'No reply yet',  c: 'var(--s-waiting)' },
+  talking:   { col: 3, label: 'In conversation', c: 'var(--s-replied)' },
+  meeting:   { col: 3, label: 'Meeting',       c: 'var(--s-meeting)' },
+  closed:    { col: 3, label: 'Closed',        c: 'var(--s-closed)' },
+  passed:    { col: 3, label: 'Passed',        c: 'var(--s-passed)' },
+};
+function pathOf(t) {
+  const s = statusOf(t);
+  const engaged = t.detected === 'replied' || meetingsFor(t).length > 0 || s === 'replied' || s === 'meeting';
+  if (!engaged && (t.detected === 'bounced' || s === 'bounced')) return ['sent', 'bounced'];
+  if (!engaged) return ['sent', 'delivered', 'noreply', ...(s === 'passed' || s === 'closed' ? [s] : [])];
+  return ['sent', 'delivered', 'replied', s === 'meeting' || s === 'passed' || s === 'closed' ? s : 'talking'];
+}
+
+// ---------- what is shown ----------
+function inWindow(t, days, back = 0) {
+  const end = Date.now() - back * days * DAY, start = end - days * DAY;
+  return t.firstSentAt >= start && t.firstSentAt < end;
+}
+const periodThreads = (back = 0) => [...S.threads.values()].filter(t => t.outreach && inWindow(t, periodDays(), back));
+const tracked = list => list.filter(t => statusOf(t) !== 'ignored');
+
+function metrics(list) {
+  const m = { sent: list.length, bounced: 0, delivered: 0, replied: 0, meetings: 0 };
+  for (const t of list) {
+    const p = pathOf(t);
+    if (p[1] === 'bounced') m.bounced++; else m.delivered++;
+    if (p[2] === 'replied') m.replied++;
+    if (statusOf(t) === 'meeting' || meetingsFor(t).length) m.meetings++;
+  }
+  return m;
+}
+const pct = (a, b) => (b ? Math.round(1000 * a / b) / 10 : 0);
+
+function matchesFilter(t, f) {
+  const s = statusOf(t);
+  if (f === 'active') return s !== 'ignored';
+  if (f === 'due') return Boolean(dueReason(t));
+  if (f.startsWith('flow:')) return s !== 'ignored' && pathOf(t).includes(f.slice(5));
+  return s === f;
+}
+const filterName = f => f === 'active' ? 'All threads' : f === 'due' ? 'Follow up now'
+  : f.startsWith('flow:') ? `${FLOW[f.slice(5)].label} (from the flow)` : STATUS_NAMES[f];
+
 // ---------- render ----------
 function status(text, bad) { $('status-line').textContent = text; $('status-line').style.color = bad ? 'var(--s-bounced)' : ''; }
 
-function view() {
-  const q = $('q').value.trim().toLowerCase();
-  const type = $('type-filter').value;
-  let rows = [...S.threads.values()].filter(t => t.outreach).map(t => ({ t, s: statusOf(t), n: S.notes.get(t.id) || {} }));
+function render() {
+  const days = periodDays();
+  const all = periodThreads();
+  const live = tracked(all);
+  $('range').textContent = `${fmtDay(Date.now() - days * DAY)} to ${fmtDay(Date.now())}`;
+
+  // sidebar
   const counts = Object.fromEntries(STATUS_ORDER.map(k => [k, 0]));
-  for (const r of rows) counts[r.s]++;
-  rows = rows.filter(r => S.filter === 'all' ? true : S.filter === 'active' ? r.s !== 'ignored' : r.s === S.filter);
-  if (type) rows = rows.filter(r => r.n.type === type);
-  if (q) rows = rows.filter(({ t, n }) => [t.subject, n.contact, n.company, ...(t.contacts || []).flatMap(c => [c.name, c.email])].join(' ').toLowerCase().includes(q));
-  const sort = $('sort').value;
-  rows.sort((a, b) => sort === 'sent' ? b.t.firstSentAt - a.t.firstSentAt
-    : sort === 'waiting' ? (a.s === 'waiting' ? 0 : 1) - (b.s === 'waiting' ? 0 : 1) || a.t.lastMessageAt - b.t.lastMessageAt
-    : b.t.lastMessageAt - a.t.lastMessageAt);
-  return { rows, counts };
+  for (const t of all) counts[statusOf(t)]++;
+  const dueCount = live.filter(t => dueReason(t)).length;
+  const navItem = (f, name, n) => `<button class="nav-item" type="button" data-f="${f}" data-s="${f}" aria-pressed="${S.filter === f}"><i class="dot"></i>${name}<b>${n}</b></button>`;
+  $('nav').innerHTML = navItem('active', 'All threads', live.length) + navItem('due', 'Follow up now', dueCount) + '<div class="nav-sep"></div>'
+    + STATUS_ORDER.map(k => navItem(k, STATUS_NAMES[k], counts[k])).join('');
+
+  renderKpis(live, days);
+  renderFlow(live);
+  renderDue(live);
+  renderTable(all);
+  if (S.open) fillDrawer(S.open, false);
 }
 
-function render() {
-  const { rows, counts } = view();
-  const total = Object.entries(counts).filter(([k]) => k !== 'ignored').reduce((a, [, v]) => a + v, 0);
-  $('summary').innerHTML = [['active', 'All active', total], ...STATUS_ORDER.map(k => [k, STATUS_NAMES[k], counts[k]])]
-    .map(([k, name, v]) => `<button class="stat" type="button" data-f="${k}" data-s="${k === 'active' ? 'all' : k}" aria-pressed="${S.filter === k}"><b>${v}</b><span><i class="dot"></i>${name}</span></button>`).join('');
+const ICONS = {
+  sent: '<path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/>',
+  reply: '<path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 6 6v5"/>',
+  meet: '<path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/>',
+  bounce: '<path d="M12 8v5M12 16.5v.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/>',
+};
+const icon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg>`;
 
-  const today = isoDay(new Date());
-  const due = [...S.threads.values()].filter(t => t.outreach).map(t => ({ t, n: S.notes.get(t.id) || {}, why: dueReason(t) }))
-    .filter(x => x.why).sort((a, b) => (a.n.followUp || '9').localeCompare(b.n.followUp || '9') || a.t.lastMessageAt - b.t.lastMessageAt);
-  $('due').hidden = !due.length;
-  $('due-list').innerHTML = due.map(({ t, n, why }) => `<button class="due-item" type="button" data-id="${t.id}"><b>${esc(n.contact || t.contacts?.[0]?.name || t.contacts?.[0]?.email)}</b><span class="fine">${esc(n.nextStep || t.subject)}</span><span class="fine late">${esc(why)}</span></button>`).join('');
+function renderKpis(live, days) {
+  const cur = metrics(live);
+  // The previous period counts only when Gmail was read back that far.
+  const prevOk = S.loadedSince && new Date(S.loadedSince).getTime() <= Date.now() - 2 * days * DAY + DAY;
+  const prev = prevOk ? metrics(tracked(periodThreads(1))) : null;
+  const vs = `vs previous ${days} days`;
+  const delta = (now, before, unit, upIsGood, base) => {
+    if (!prev) return `<span class="delta">Earlier period not loaded</span>`;
+    // No outreach (or nothing delivered) before means there is nothing to compare with, not a jump from zero.
+    if (!base) return `<span class="delta">None in the previous ${days} days</span>`;
+    const d = Math.round((now - before) * 10) / 10;
+    const cls = d === 0 ? '' : (d > 0) === upIsGood ? 'good' : 'bad';
+    return `<span class="delta ${cls}"><b>${d > 0 ? '+' : ''}${d}${unit}</b> ${vs}</span>`;
+  };
+  const card = (k, s, label, value, basis, d) => `<article class="card kpi" data-s="${s}">
+    <div class="kpi-top"><span class="kpi-icon">${icon(k)}</span>${label}</div>
+    <div class="kpi-value">${value}</div><div class="kpi-basis">${basis}</div>${d}</article>`;
+  $('kpis').innerHTML = [
+    card('sent', 'active', 'Outreach sent', cur.sent, 'threads you started', delta(cur.sent, prev?.sent, '', true, prev?.sent)),
+    card('reply', 'replied', 'Reply rate', `${pct(cur.replied, cur.delivered)}%`, `${cur.replied} of ${cur.delivered} delivered`,
+      delta(pct(cur.replied, cur.delivered), prev && pct(prev.replied, prev.delivered), ' pts', true, prev?.delivered)),
+    card('meet', 'meeting', 'Meetings', cur.meetings, `${pct(cur.meetings, cur.delivered)}% of delivered`, delta(cur.meetings, prev?.meetings, '', true, prev?.delivered)),
+    card('bounce', 'bounced', 'Bounce rate', `${pct(cur.bounced, cur.sent)}%`, `${cur.bounced} of ${cur.sent} sent`,
+      delta(pct(cur.bounced, cur.sent), prev && pct(prev.bounced, prev.sent), ' pts', false, prev?.sent)),
+  ].join('');
+}
 
+// Sankey: one column per stage, node height proportional to threads, one band per path step.
+function renderFlow(live) {
+  const box = $('flow');
+  if (!live.length) { box.innerHTML = `<p class="flow-empty">No outreach in this period yet. Pick a longer period or press Refresh.</p>`; return; }
+  const value = {}, links = {};
+  for (const t of live) {
+    const p = pathOf(t);
+    for (let i = 1; i < p.length; i++) { const key = `${p[i - 1]}>${p[i]}`; links[key] = (links[key] || 0) + 1; }
+  }
+  value.sent = live.length;
+  for (const [key, n] of Object.entries(links)) { const to = key.split('>')[1]; value[to] = (value[to] || 0) + n; }
+
+  const W = Math.max(box.clientWidth || 720, 320), right = W < 600 ? 112 : 150, nodeW = 12, pad = 16;
+  const H = W < 600 ? 250 : 300;
+  const k = (H - pad * 3) / live.length;
+  const colX = c => (c * (W - right - nodeW)) / 3;
+  const nodes = {};
+  for (const c of [0, 1, 2, 3]) {
+    let y = 0;
+    for (const key of Object.keys(FLOW).filter(n => FLOW[n].col === c && value[n])) {
+      const h = Math.max(value[key] * k, 3);
+      nodes[key] = { key, x: colX(c), y, h, out: 0, in: 0 };
+      y += h + pad;
+    }
+  }
+  const order = Object.keys(FLOW);
+  const bands = Object.entries(links)
+    .map(([key, n]) => { const [a, b] = key.split('>'); return { a, b, n }; })
+    .sort((p, q) => order.indexOf(p.a) - order.indexOf(q.a) || order.indexOf(p.b) - order.indexOf(q.b));
+  const on = S.filter.startsWith('flow:') ? S.filter.slice(5) : '';
+  const paths = bands.map(({ a, b, n }) => {
+    const A = nodes[a], B = nodes[b], w = Math.max(n * k, 1.5);
+    const y0 = A.y + A.out + w / 2, y1 = B.y + B.in + w / 2;
+    A.out += n * k; B.in += n * k;
+    const x0 = A.x + nodeW, x1 = B.x, xm = (x0 + x1) / 2;
+    return `<path class="link${on === b ? ' on' : ''}" data-node="${b}" d="M${x0} ${y0} C${xm} ${y0} ${xm} ${y1} ${x1} ${y1}" stroke="${FLOW[b].c}" stroke-width="${w}"><title>${FLOW[a].label} to ${FLOW[b].label}: ${n}</title></path>`;
+  }).join('');
+  const labels = Object.values(nodes).map(nd => {
+    const v = value[nd.key], cy = nd.y + nd.h / 2;
+    return `<g class="node${on === nd.key ? ' on' : ''}" data-node="${nd.key}">
+      <rect x="${nd.x}" y="${nd.y}" width="${nodeW}" height="${nd.h}" fill="${FLOW[nd.key].c}"/>
+      <text x="${nd.x + nodeW + 7}" y="${cy - 3}" style="paint-order:stroke;stroke:var(--card);stroke-width:4px">${FLOW[nd.key].label}</text>
+      <text class="n-sub" x="${nd.x + nodeW + 7}" y="${cy + 12}" style="paint-order:stroke;stroke:var(--card);stroke-width:4px">${v} · ${pct(v, live.length)}%</text></g>`;
+  }).join('');
+  box.innerHTML = `<svg viewBox="0 -8 ${W} ${H + 16}" role="img" aria-label="Outreach flow: ${Object.values(nodes).map(n => `${FLOW[n.key].label} ${value[n.key]}`).join(', ')}">${paths}${labels}</svg>`;
+}
+
+function renderDue(live) {
+  const due = live.map(t => ({ t, n: S.notes.get(t.id) || {}, why: dueReason(t) })).filter(x => x.why)
+    .sort((a, b) => (a.n.followUp || '9').localeCompare(b.n.followUp || '9') || a.t.lastMessageAt - b.t.lastMessageAt);
+  $('due-sub').textContent = due.length ? `${due.length} thread${due.length === 1 ? '' : 's'} waiting on you` : '';
+  const initials = s => String(s || '?').replace(/<.*$/, '').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  $('due-list').innerHTML = due.length ? due.slice(0, 6).map(({ t, n, why }) => {
+    const who = n.contact || t.contacts?.[0]?.name || t.contacts?.[0]?.email;
+    return `<button class="due-item" type="button" data-id="${t.id}"><span class="avatar">${esc(initials(who))}</span><b>${esc(who)}</b>
+      <span class="meta"><span>${esc(n.nextStep || t.subject)}</span><span class="pill-due">${esc(why)}</span></span></button>`;
+  }).join('') + (due.length > 6 ? `<button class="due-more" type="button" data-f="due">Show all ${due.length}</button>` : '')
+    : `<p class="due-none">Nothing to chase. Threads show here when a follow-up date arrives or nobody has answered after the chosen number of business days.</p>`;
+}
+
+const SORTS = {
+  contact: t => (S.notes.get(t.id)?.contact || t.contacts?.[0]?.name || '').toLowerCase(),
+  status: t => STATUS_ORDER.indexOf(statusOf(t)),
+  activity: t => t.lastMessageAt,
+  sent: t => t.firstSentAt,
+};
+
+function renderTable(all) {
+  const q = $('q').value.trim().toLowerCase();
+  const type = $('type-filter').value;
+  let rows = all.filter(t => matchesFilter(t, S.filter)).map(t => ({ t, s: statusOf(t), n: S.notes.get(t.id) || {} }));
+  if (type) rows = rows.filter(r => r.n.type === type);
+  if (q) rows = rows.filter(({ t, n }) => [t.subject, n.contact, n.company, ...(t.contacts || []).flatMap(c => [c.name, c.email])].join(' ').toLowerCase().includes(q));
+  const key = SORTS[S.sort.key];
+  rows.sort((a, b) => { const x = key(a.t), y = key(b.t); return (x < y ? -1 : x > y ? 1 : 0) * S.sort.dir; });
+  for (const b of document.querySelectorAll('.sort')) b.setAttribute('aria-sort', b.dataset.sort === S.sort.key ? (S.sort.dir < 0 ? 'descending' : 'ascending') : 'none');
+
+  $('list-title').textContent = filterName(S.filter);
+  $('list-sub').textContent = `${rows.length} thread${rows.length === 1 ? '' : 's'}, first sent in the last ${periodDays()} days`;
   $('rows').innerHTML = rows.map(({ t, s, n }) => {
     const c = t.contacts?.[0] || {};
     const more = (t.contacts?.length || 0) > 1 ? ` +${t.contacts.length - 1}` : '';
     const why = dueReason(t);
-    const late = Boolean(why);
     return `<tr data-id="${t.id}" class="${S.open === t.id || S.cursor === t.id ? 'on' : ''}">
       <td><div class="c-name">${esc(n.contact || c.name || c.email)}${more}</div><div class="c-sub">${esc(n.company ? `${n.company}${n.type ? ' · ' + n.type : ''}` : c.email)}</div></td>
       <td class="subj"><div>${esc(t.subject || '(no subject)')}</div><div class="c-sub">${esc(t.lastSnippet)}</div></td>
       <td><span class="chip" data-s="${s}"><i class="dot"></i>${STATUS_NAMES[s]}</span>${t.awaitingUs && !['passed', 'closed', 'ignored', 'meeting'].includes(s) ? '<div class="c-sub late">Your turn to reply</div>' : ''}</td>
       <td class="num"><div>${ago(t.lastMessageAt)}</div><div class="c-sub">${t.messageCount} msg${t.messageCount === 1 ? '' : 's'}</div></td>
-      <td><div>${esc(n.nextStep || '')}</div>${n.followUp ? `<div class="c-sub ${late ? 'late' : ''}">Follow up ${esc(n.followUp)}</div>` : late ? `<div class="c-sub late">${esc(why)}</div>` : ''}</td></tr>`;
+      <td class="num col-sent"><div>${fmtDay(t.firstSentAt)}</div></td>
+      <td><div>${esc(n.nextStep || '')}</div>${n.followUp ? `<div class="c-sub ${why ? 'late' : ''}">Follow up ${esc(n.followUp)}</div>` : why ? `<div class="c-sub late">${esc(why)}</div>` : ''}</td></tr>`;
   }).join('');
   $('empty').hidden = rows.length > 0;
-  $('empty').textContent = S.threads.size ? 'Nothing matches these filters.' : 'No outreach threads yet. Pick an earlier "Since" date or press Refresh.';
-  if (S.open) fillDrawer(S.open, false);
+  $('empty').textContent = S.threads.size ? 'Nothing matches these filters.' : 'No outreach threads yet. Pick a longer period or press Refresh.';
 }
 
 // ---------- drawer ----------
@@ -618,21 +932,46 @@ function fillDrawer(id, resetForm = true) {
     <div class="m-head"><span class="m-from">${esc(msg.ours ? 'You' : msg.from)}</span><span>${new Date(msg.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</span></div>
     ${msg.flag ? `<div class="flag" data-s="${msg.flag === 'bounce' ? 'bounced' : 'waiting'}">${msg.flag === 'bounce' ? 'Delivery failure' : 'Automatic reply'}</div>` : ''}
     <div class="m-snip">${esc(msg.snippet)}</div></li>`).join('');
-  $('drawer').hidden = false;
+  $('drawer').hidden = false; $('scrim').hidden = false;
 }
 function openThread(id) { S.open = id; S.cursor = id; fillDrawer(id); render(); $('d-close').focus(); }
-function closeDrawer() { const id = S.open; S.open = null; $('drawer').hidden = true; render(); document.querySelector(`tr[data-id="${id}"]`)?.focus?.(); }
+function closeDrawer() {
+  const id = S.open; S.open = null; $('drawer').hidden = true; $('scrim').hidden = true; render();
+  document.querySelector(`tr[data-id="${id}"]`)?.focus?.();
+}
+function setFilter(f) { S.filter = f; render(); }
 
 // ---------- events ----------
 function bind() {
-  $('summary').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { S.filter = b.dataset.f; render(); } });
+  $('nav').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) setFilter(b.dataset.f); });
+  $('kpis').addEventListener('click', e => { const c = e.target.closest('[data-s]'); if (c) setFilter(c.dataset.s); });
+  $('flow').addEventListener('click', e => {
+    const n = e.target.closest('[data-node]');
+    if (n) setFilter(S.filter === `flow:${n.dataset.node}` ? 'active' : `flow:${n.dataset.node}`);
+  });
   $('rows').addEventListener('click', e => { const tr = e.target.closest('tr[data-id]'); if (tr) openThread(tr.dataset.id); });
-  $('due-list').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) openThread(b.dataset.id); });
-  for (const id of ['q', 'type-filter', 'sort']) $(id).addEventListener('input', render);
+  $('due-list').addEventListener('click', e => {
+    const more = e.target.closest('[data-f]'); if (more) return setFilter(more.dataset.f);
+    const b = e.target.closest('[data-id]'); if (b) openThread(b.dataset.id);
+  });
+  document.querySelector('.list thead').addEventListener('click', e => {
+    const b = e.target.closest('.sort'); if (!b) return;
+    S.sort = { key: b.dataset.sort, dir: S.sort.key === b.dataset.sort ? -S.sort.dir : (b.dataset.sort === 'contact' ? 1 : -1) };
+    render();
+  });
+  for (const id of ['q', 'type-filter']) $(id).addEventListener('input', render);
   $('nudge').addEventListener('input', () => { try { localStorage.setItem('bcs-outreach:nudge', $('nudge').value); } catch {} render(); });
+  $('period').addEventListener('input', () => {
+    try { localStorage.setItem('bcs-outreach:period', $('period').value); } catch {}
+    render();
+    // Read further back in Gmail only when the new period needs older mail than is loaded.
+    if (!S.loadedSince || sinceFor(periodDays()) < S.loadedSince) sync();
+  });
   $('refresh').addEventListener('click', sync);
-  $('since').addEventListener('change', sync);
   $('d-close').addEventListener('click', closeDrawer);
+  $('scrim').addEventListener('click', closeDrawer);
+  let resize;
+  window.addEventListener('resize', () => { clearTimeout(resize); resize = setTimeout(render, 150); });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { if (!$('drawer').hidden) closeDrawer(); else document.activeElement?.blur?.(); return; }
     if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -672,17 +1011,19 @@ function bind() {
 
 function fail(message) {
   $('boot').hidden = false;
-  $('boot').textContent = `${message} (page ${PAGE_BUILD})`;
+  $('boot-text').textContent = `${message} (page ${PAGE_BUILD})`;
 }
 
 async function start() {
   try { S.me = await call('me'); }
   catch (e) { return fail(e.message); }
-  $('who').textContent = S.me.email;
+  $('who').textContent = `Signed in as ${S.me.email}`;
   $('boot').hidden = true; $('app').hidden = false;
-  const since = loadCache();
-  $('since').value = since || isoDay(new Date(Date.now() - 90 * DAY));
-  try { const v = localStorage.getItem('bcs-outreach:nudge'); if (v) $('nudge').value = v; } catch {}
+  S.loadedSince = loadCache();
+  try {
+    const p = localStorage.getItem('bcs-outreach:period'); if (p) $('period').value = p;
+    const v = localStorage.getItem('bcs-outreach:nudge'); if (v) $('nudge').value = v;
+  } catch {}
   bind();
   render();
   sync();

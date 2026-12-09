@@ -7,80 +7,128 @@
 <title>Boscon Outreach Console</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /*CONSOLE_CSS*/
 </style>
 </head>
 <body>
 
-<p class="boot" id="boot" role="status">Loading your outreach</p>
+<div class="boot" id="boot" role="status"><span class="boot-mark">B</span><span id="boot-text">Loading your outreach</span></div>
 <script>/* Any script error, including one that stops the main script from loading, is shown here instead of a page stuck on "Loading". */
-window.addEventListener('error', function (e) { var b = document.getElementById('boot'); if (b) { b.hidden = false; b.textContent = 'The page hit an error: ' + (e.message || e) + '. Send this text to Aditya (page /*BUILD*/).'; } });
-window.addEventListener('unhandledrejection', function (e) { var b = document.getElementById('boot'); if (b && !b.hidden) b.textContent = 'The page hit an error: ' + ((e.reason && e.reason.message) || e.reason) + '. Send this text to Aditya (page /*BUILD*/).'; });</script>
+window.addEventListener('error', function (e) { var b = document.getElementById('boot-text'); if (b) { document.getElementById('boot').hidden = false; b.textContent = 'The page hit an error: ' + (e.message || e) + '. Send this text to Aditya (page /*BUILD*/).'; } });
+window.addEventListener('unhandledrejection', function (e) { var b = document.getElementById('boot-text'); if (b && !document.getElementById('boot').hidden) b.textContent = 'The page hit an error: ' + ((e.reason && e.reason.message) || e.reason) + '. Send this text to Aditya (page /*BUILD*/).'; });</script>
 
-<!-- Signed in -->
-<div id="app" class="app" hidden>
-  <header class="top">
-    <div class="top-in">
-      <div class="brand"><strong>Outreach</strong><span class="who" id="who"></span></div>
-      <div class="top-actions">
-        <label class="since">Since <input type="date" id="since"></label>
-        <button class="btn" id="refresh" type="button">Refresh</button>
-        <a class="btn btn-ghost" id="sheet-link" href="#" target="_blank" rel="noopener" hidden>Notes Sheet</a>
-      </div>
+<div class="shell" id="app" hidden>
+
+  <!-- Sidebar: brand, status filters with counts, notes Sheet -->
+  <aside class="side">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">B</span>
+      <div><strong>Boscon Space</strong><span>Outreach console</span></div>
     </div>
-    <div class="progress" id="progress" hidden><span id="progress-bar"></span></div>
-  </header>
+    <nav class="side-nav" aria-label="Show">
+      <p class="side-label">Show</p>
+      <div id="nav"></div>
+    </nav>
+    <div class="side-foot">
+      <a class="side-link" id="sheet-link" href="#" target="_blank" rel="noopener" hidden>Notes Sheet</a>
+      <p class="who" id="who"></p>
+      <p class="keys">Keys: <kbd>/</kbd> search <kbd>j</kbd> <kbd>k</kbd> move <kbd>Enter</kbd> open <kbd>Esc</kbd> close <kbd>r</kbd> refresh</p>
+    </div>
+  </aside>
 
-  <main class="wrap">
-    <section class="summary" id="summary" aria-label="Counts by status"></section>
+  <main class="main">
+    <header class="head">
+      <div>
+        <h1>Overview</h1>
+        <p class="sub" id="status-line" role="status"></p>
+      </div>
+      <div class="head-tools">
+        <label class="select-wrap"><span class="sr">Period</span>
+          <select id="period">
+            <option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90" selected>Last 90 days</option>
+            <option value="180">Last 180 days</option><option value="365">Last 365 days</option>
+          </select>
+        </label>
+        <span class="range" id="range"></span>
+        <button class="btn btn-primary" id="refresh" type="button">Refresh</button>
+      </div>
+      <div class="progress" id="progress" hidden><span id="progress-bar"></span></div>
+    </header>
 
-    <section class="due" id="due" hidden>
-      <h2>Follow up now</h2>
-      <div id="due-list"></div>
+    <section class="kpis" id="kpis" aria-label="Totals for the period"></section>
+
+    <section class="hero">
+      <article class="card flow-card">
+        <div class="card-head">
+          <div><h2>Where your outreach went</h2><p class="sub">Threads you started in the period, from first email to outcome. Click a band to list those threads.</p></div>
+        </div>
+        <div class="flow" id="flow"></div>
+      </article>
+      <article class="card due-card">
+        <div class="card-head"><div><h2>Follow up now</h2><p class="sub" id="due-sub"></p></div>
+          <label class="select-wrap small"><span class="sr">When to follow up</span>
+            <select id="nudge">
+              <option value="3">After 3 business days</option><option value="5" selected>After 5 business days</option>
+              <option value="7">After 7 business days</option><option value="10">After 10 business days</option>
+            </select>
+          </label>
+        </div>
+        <div class="due-list" id="due-list"></div>
+      </article>
     </section>
 
-    <div class="filters">
-      <input type="search" id="q" placeholder="Search name, company, address or subject" aria-label="Search">
-      <select id="type-filter" aria-label="Contact type">
-        <option value="">All types</option><option>VC</option><option>Angel</option><option>Founder</option><option>Accelerator</option><option>Partner</option><option>Other</option>
-      </select>
-      <select id="sort" aria-label="Sort">
-        <option value="activity">Latest activity</option><option value="waiting">Longest waiting</option><option value="sent">First sent</option>
-      </select>
-      <select id="nudge" aria-label="When to follow up">
-        <option value="3">Nudge after 3 business days</option><option value="5" selected>Nudge after 5 business days</option>
-        <option value="7">Nudge after 7 business days</option><option value="10">Nudge after 10 business days</option>
-      </select>
-    </div>
-
-    <p class="note" id="status-line" role="status"></p>
-
-    <div class="table-wrap">
-      <table class="list">
-        <thead><tr><th>Contact</th><th>Subject</th><th>Status</th><th class="num">Last activity</th><th>Next step</th></tr></thead>
-        <tbody id="rows"></tbody>
-      </table>
-    </div>
-    <p class="empty" id="empty" hidden></p>
-    <p class="fine keys">Keys: <kbd>/</kbd> search, <kbd>j</kbd> <kbd>k</kbd> move, <kbd>Enter</kbd> open, <kbd>Esc</kbd> close, <kbd>r</kbd> refresh.</p>
+    <section class="card table-card">
+      <div class="card-head">
+        <div><h2 id="list-title">Threads</h2><p class="sub" id="list-sub"></p></div>
+        <div class="table-tools">
+          <input type="search" id="q" placeholder="Search name, company, address or subject" aria-label="Search">
+          <label class="select-wrap"><span class="sr">Contact type</span>
+            <select id="type-filter">
+              <option value="">All types</option><option>VC</option><option>Angel</option><option>Founder</option><option>Accelerator</option><option>Partner</option><option>Other</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="list">
+          <thead><tr>
+            <th><button type="button" class="sort" data-sort="contact">Contact</button></th>
+            <th>Subject</th>
+            <th><button type="button" class="sort" data-sort="status">Status</button></th>
+            <th class="num"><button type="button" class="sort" data-sort="activity">Last activity</button></th>
+            <th class="num col-sent"><button type="button" class="sort" data-sort="sent">First sent</button></th>
+            <th>Next step</th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p class="empty" id="empty" hidden></p>
+    </section>
   </main>
 
   <!-- Thread detail -->
+  <div class="scrim" id="scrim" hidden></div>
   <aside class="drawer" id="drawer" hidden aria-labelledby="d-subject">
     <div class="drawer-in">
       <div class="drawer-head">
-        <button class="btn btn-ghost" id="d-close" type="button" aria-label="Close">Close</button>
+        <button class="btn btn-ghost" id="d-close" type="button">Close</button>
         <a class="btn" id="d-gmail" href="#" target="_blank" rel="noopener">Open in Gmail</a>
       </div>
-      <h2 id="d-subject"></h2>
-      <p class="d-to" id="d-to"></p>
+      <div>
+        <h2 id="d-subject"></h2>
+        <p class="d-to" id="d-to"></p>
+      </div>
 
-      <div class="status-pick" id="d-status" role="group" aria-label="Status"></div>
-      <p class="fine" id="d-auto"></p>
+      <div class="d-block">
+        <p class="d-label">Status</p>
+        <div class="status-pick" id="d-status" role="group" aria-label="Status"></div>
+        <p class="fine" id="d-auto"></p>
+      </div>
 
-      <form class="notes" id="d-notes">
+      <form class="notes d-block" id="d-notes">
+        <p class="d-label">Notes</p>
         <div class="grid2">
           <label>Name<input id="n-contact" autocomplete="off"></label>
           <label>Company<input id="n-company" autocomplete="off"></label>
@@ -88,12 +136,14 @@ window.addEventListener('unhandledrejection', function (e) { var b = document.ge
           <label>Follow up on<input type="date" id="n-follow"></label>
         </div>
         <label>Next step<input id="n-next" autocomplete="off" placeholder="Send deck, intro call, wait for partner meeting"></label>
-        <label>Notes<textarea id="n-notes" rows="5"></textarea></label>
+        <label>Notes<textarea id="n-notes" rows="4"></textarea></label>
         <div class="row"><button class="btn btn-primary" type="submit">Save notes</button><span class="fine" id="n-saved" role="status"></span></div>
       </form>
 
-      <h3>Conversation</h3>
-      <ol class="msgs" id="d-msgs"></ol>
+      <div class="d-block">
+        <p class="d-label">Conversation</p>
+        <ol class="msgs" id="d-msgs"></ol>
+      </div>
     </div>
   </aside>
 </div>
