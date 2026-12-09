@@ -29,7 +29,7 @@ a.btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
 <script>
 // The Apps Script web app's URL ("Deploy, Manage deployments", ends in /exec). Set it once after the
 // first deployment; see website/README.md. Until then this page says the console is not set up.
-const CONSOLE_URL = '';
+const CONSOLE_URL = 'https://script.google.com/a/macros/boscon.space/s/AKfycbyWJBPA_x0iHHfrVduh88-zCs1bb_nvXwKHx9U9zxii1S3psMWxzZwMBmeQXTnVB9D-/exec';
 const go = document.getElementById('go');
 if (/^https:\/\/script\.google\.com\/(a\/macros\/boscon\.space|macros)\/s\/[\w-]+\/exec$/.test(CONSOLE_URL)) {
   go.href = CONSOLE_URL;
